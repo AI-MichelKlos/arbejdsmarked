@@ -4,7 +4,8 @@ run-name: "Ledige stillinger - ${{ github.event_name }}"
 on:
   workflow_dispatch:
   schedule:
-    - cron: "30 7 * * 1-5"
+    - cron: "0 8 * * 1-5"
+      timezone: "Europe/Copenhagen"
   push:
     branches:
       - main
