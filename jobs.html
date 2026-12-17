@@ -1,4 +1,4 @@
-<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Hvor er jobbene? Jobopslag og rekrutteringsudfordringer på det danske arbejdsmarked."><title>Hvor er jobbene?</title><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caladea:wght@400;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="jobs.css?v=20261217f"></head>
+<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Hvor er jobbene? Jobopslag og rekrutteringsudfordringer på det danske arbejdsmarked."><title>Hvor er jobbene?</title><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caladea:wght@400;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="jobs.css?v=20261217g"></head>
 <body><header class="hero"><div class="wrap"><div class="eyebrow">Efterspørgsel efter arbejdskraft</div><h1>Hvor er jobbene?</h1><div class="byline">Udarbejdet af Michel Klos</div><p class="lead">Jobnet viser, hvilke stillinger arbejdsgiverne slår op. Danmarks Statistik opgør antallet af ledige stillinger i hvert kvartal.</p>
 <nav><a href="#kort">Jobkort</a><a href="#fag">Stillinger</a><a href="#pendling">Pendling</a><a href="#branche">Sektorer og brancher</a><a href="#rekruttering">Rekruttering</a></nav>
 </div></header>
@@ -42,16 +42,20 @@
 <button id="reset">Nulstil</button>
 </div>
 <div class="maplayout">
+<div class="mapPanel">
+<h3 id="figur-1"><span class="figureNo">Figur 1</span> Nyopslåede stillinger efter kommune</h3>
 <div class="mapbox">
 <div class="zoom"><button id="plus" aria-label="Zoom ind">+</button><button id="minus" aria-label="Zoom ud">−</button></div>
-<svg id="map" viewBox="0 0 810 950" aria-label="Danmarkskort over nyopslåede stillinger. Du kan også vælge kommune i feltet Område."></svg>
+<svg aria-describedby="figur-1" id="map" viewBox="0 0 810 950" aria-label="Danmarkskort over nyopslåede stillinger. Du kan også vælge kommune i feltet Område."></svg>
 <div id="tip" hidden></div><div id="scale"></div>
+</div>
 </div>
 <div class="profile">
 <div id="focus" aria-live="polite"></div>
-<div class="chart compact"><canvas id="trend"></canvas></div>
+<h3 id="figur-2"><span class="figureNo">Figur 2</span> Udviklingen måned for måned</h3>
+<div class="chart compact"><canvas id="trend" role="img" aria-labelledby="figur-2"></canvas></div>
 <p class="desc" id="compNote"></p>
-<h3 id="leaders"></h3><div id="places"></div>
+<h3 id="figur-3"><span class="figureNo">Figur 3</span> <span id="leaders"></span></h3><div id="places"></div>
 </div></div>
 <p class="source" id="mapSource"></p>
 </div>
@@ -61,12 +65,12 @@
 <h2 id="rankTitle">Hvilke stillinger slår arbejdsgiverne op?</h2>
 <div class="rankTools"><p class="intro" id="rankPeriod"></p>
 <button id="rankToggle" type="button" aria-controls="most up down" aria-expanded="false">Vis top 100</button></div>
-<div class="third"><article class="card"><h3>Flest nye stillinger <small id="mostCount"></small></h3><div class="rankList" id="most"></div></article>
-<article class="card"><h3>Størst fremgang <small id="upCount"></small></h3><div class="rankList" id="up"></div></article>
-<article class="card"><h3>Størst tilbagegang <small id="downCount"></small></h3><div class="rankList" id="down"></div></article></div>
+<div class="third"><article class="card"><h3 id="figur-4"><span class="figureNo">Figur 4</span> Flest nye stillinger <small id="mostCount"></small></h3><div class="rankList" id="most"></div></article>
+<article class="card"><h3 id="figur-5"><span class="figureNo">Figur 5</span> Størst fremgang <small id="upCount"></small></h3><div class="rankList" id="up"></div></article>
+<article class="card"><h3 id="figur-6"><span class="figureNo">Figur 6</span> Størst tilbagegang <small id="downCount"></small></h3><div class="rankList" id="down"></div></article></div>
 <p class="source">Kilde: Jobindsats.dk, nyopslåede stillinger på Jobnet (y25i07). Kun offentliggjorte antal indgår. Ændringer kræver tal i begge måneder. Klik på en stilling for at se den på kortet.</p>
 </section>
-<section id="jobhistorik"><div class="origin">Jobindsats.dk · Jobnet</div><article class="card wide"><h3>Nyopslåede stillinger i hele landet pr. måned</h3><div class="chart"><canvas id="vacancies"></canvas></div><p class="source">Kilde: <a href="https://www.jobindsats.dk/information/om-malinger/om-arbejdsmarked/om-status-pa-arbejdsmarkedet/antal-ledige-stillinger-pa-jobnet/">Jobindsats.dk, antal ledige stillinger på Jobnet</a> (y25i07). Omlægningen af Jobnet i december 2024 påvirker tallene i december 2024 og januar 2025.</p></article>
+<section id="jobhistorik"><div class="origin">Jobindsats.dk · Jobnet</div><article class="card wide"><h3 id="figur-7"><span class="figureNo">Figur 7</span> Nyopslåede stillinger i hele landet pr. måned</h3><div class="chart"><canvas id="vacancies" role="img" aria-labelledby="figur-7"></canvas></div><p class="source">Kilde: <a href="https://www.jobindsats.dk/information/om-malinger/om-arbejdsmarked/om-status-pa-arbejdsmarkedet/antal-ledige-stillinger-pa-jobnet/">Jobindsats.dk, antal ledige stillinger på Jobnet</a> (y25i07). Omlægningen af Jobnet i december 2024 påvirker tallene i december 2024 og januar 2025.</p></article>
 </section>
 <section id="pendling" class="dst" hidden>
 <div class="origin">Danmarks Statistik · Erhvervspendling · Årstal</div>
@@ -78,14 +82,17 @@
 <label>Retning<select id="direction"><option value="out">Udpendling · Hvor arbejder indbyggerne?</option><option value="in">Indpendling · Hvor bor medarbejderne?</option></select></label>
 </div>
 <div class="maplayout">
+<div class="mapPanel">
+<h3 id="figur-8"><span class="figureNo">Figur 8</span> Pendling mellem kommuner</h3>
 <div class="mapbox">
 <div class="zoom"><button id="pendplus" aria-label="Zoom ind på pendlingskort">+</button><button id="pendminus" aria-label="Zoom ud på pendlingskort">−</button></div>
-<svg id="pendmap" viewBox="0 0 810 950" aria-label="Antal pendlere i hver kommune. Kommunen kan også vælges i listen."></svg>
+<svg aria-describedby="figur-8" id="pendmap" viewBox="0 0 810 950" aria-label="Antal pendlere i hver kommune. Kommunen kan også vælges i listen."></svg>
 <div id="pendtip" hidden></div><div id="pendscale"></div>
+</div>
 </div>
 <div class="profile">
 <div id="pendFocus" aria-live="polite"></div>
-<h3 id="pendLeaders"></h3><div id="pendTop"></div>
+<h3 id="figur-9"><span class="figureNo">Figur 9</span> <span id="pendLeaders"></span></h3><div id="pendTop"></div>
 <p class="desc" id="pendHelp"></p>
 </div></div>
 <p class="source">Kilde: Danmarks Statistik, <a href="https://www.statistikbanken.dk/PEND100">PEND100</a>. Tallene viser forholdet mellem bopæl og arbejdssted på den sidste arbejdsdag i november. Hver beskæftiget tæller én gang, uanset antallet af rejser. Kun offentliggjorte tal for de 98 kommuner indgår. Grå viser manglende tal. Kortgrundlag fra Geodatastyrelsen og Danske Kommuner. Bornholm er flyttet på kortet.</p>
@@ -95,8 +102,8 @@
 <div class="origin">Danmarks Statistik · Statistikbanken · Kvartalstal</div>
 <h2>Ledige stillinger fordelt på sektorer og brancher</h2>
 <p class="intro">Sektorer viser, om arbejdspladsen er privat eller offentlig. Brancher viser, hvad arbejdspladsen beskæftiger sig med. Én branche kan rumme både private og offentlige arbejdspladser.</p>
-<div class="grid"><article class="card wide" id="sectors"><h3>Ledige stillinger i den private og offentlige sektor</h3><div class="chart"><canvas id="allVacancies"></canvas></div><p class="source">Kilde: Danmarks Statistik, <a href="https://www.statistikbanken.dk/LSK12">LSK12</a>. Opgørelsen dækker hele landet fra 2026. De to dele af hver søjle udgør tilsammen det samlede antal ledige stillinger.</p></article>
-<article class="card wide" id="industry"><h3>Ledige stillinger efter branche</h3><p class="desc" id="branchPeriod"></p><div id="branches"></div><p class="source">Kilde: Danmarks Statistik, <a href="https://www.statistikbanken.dk/LSK11">LSK11</a>. Procenten viser, hvor stor en andel af stillingerne i branchen der er ledige. Kun brancher med offentliggjorte antal er vist.</p></article></div></section>
+<div class="grid"><article class="card wide" id="sectors"><h3 id="figur-10"><span class="figureNo">Figur 10</span> Ledige stillinger i den private og offentlige sektor</h3><div class="chart"><canvas id="allVacancies" role="img" aria-labelledby="figur-10"></canvas></div><p class="source">Kilde: Danmarks Statistik, <a href="https://www.statistikbanken.dk/LSK12">LSK12</a>. Opgørelsen dækker hele landet fra 2026. De to dele af hver søjle udgør tilsammen det samlede antal ledige stillinger.</p></article>
+<article class="card wide" id="industry"><h3 id="figur-11"><span class="figureNo">Figur 11</span> Ledige stillinger efter branche</h3><p class="desc" id="branchPeriod"></p><div id="branches"></div><p class="source">Kilde: Danmarks Statistik, <a href="https://www.statistikbanken.dk/LSK11">LSK11</a>. Procenten viser, hvor stor en andel af stillingerne i branchen der er ledige. Kun brancher med offentliggjorte antal er vist.</p></article></div></section>
 <section id="rekruttering">
 <div class="origin">Jobindsats.dk · STARs rekrutteringssurvey · Kvartalsvis udgivelse</div>
 <div class="between"><h2>Hvor er det svært at rekruttere?</h2><small id="surveyUpdated"></small></div>
@@ -111,7 +118,7 @@
 </article>
 </div>
 <article class="card" id="regionalCard" hidden>
-<h3>Ubesatte rekrutteringsforsøg efter stilling og region</h3>
+<h3 id="tabel-1"><span class="figureNo">Tabel 1</span> Ubesatte rekrutteringsforsøg efter stilling og region</h3>
 <p id="regionalPeriod" class="desc"></p>
 <p class="howto">Hver celle viser, hvor stor en andel af rekrutteringsforsøgene der endte uden ansættelse. Vælg en kolonne for at sortere stillingerne.</p>
 <div class="heatkey"><span>Lav andel</span><i aria-hidden="true"></i><span>Høj andel</span><span class="noData">Tal mangler</span></div>
@@ -119,17 +126,17 @@
 <div id="regionalTable"></div>
 <p class="source">Kilde: <a href="https://jobindsats.dk/databank/arbejdsmarked/status-pa-arbejdsmarkedet/virksomhedernes-behov-for-arbejdskraft/virksomhedernes-forgaeves-rekrutteringer/">Jobindsats.dk, STARs rekrutteringssurvey</a> (y25i14). Tabellen følger opdelingen i <a href="https://star.dk/media/vnecmkwm/rekrutteringssurvey-vinter-2026.pdf#page=9">figur 4 i vinterrapporten 2026</a>. Tallene er afrundet til hele procent. Skravering betyder, at der ikke er offentliggjort et tal, fx på grund af for få svar. Landstallet er opgjort af STAR.</p>
 </article>
-<article class="card" id="outcomes" hidden><h3>Hvem fik virksomhederne ansat?</h3>
+<article class="card" id="outcomes" hidden><h3 id="figur-12"><span class="figureNo">Figur 12</span> Hvem fik virksomhederne ansat?</h3>
 <div id="stack"></div><div id="breakdown"></div>
 <p class="source">Kilde: STARs rekrutteringssurvey. Andelene her er beregnet ud fra de offentliggjorte antal og vist med én decimal.</p>
 </article>
 <div class="grid">
-<article class="card"><h3>Flest ubesatte rekrutteringsforsøg</h3><p class="desc" id="topPeriod"></p><div id="occupations"></div></article>
-<article id="qualifications" class="card" hidden><h3>Hvilke kvalifikationer manglede de ansatte?</h3><p id="skillNote" class="desc"></p><div id="skills"></div><p class="source">Arbejdsgiverne kan angive flere svar. Tallene kan derfor ikke lægges sammen.</p></article>
-<article class="card wide"><h3>Ubesatte rekrutteringsforsøg over tid</h3><p class="desc">Søjlerne viser antal på venstre akse. Linjen viser andelen på højre akse. Månederne angiver udgivelsestidspunktet.</p><div class="chart"><canvas id="recruitment"></canvas></div>
+<article class="card"><h3 id="figur-13"><span class="figureNo">Figur 13</span> Flest ubesatte rekrutteringsforsøg</h3><p class="desc" id="topPeriod"></p><div id="occupations"></div></article>
+<article id="qualifications" class="card" hidden><h3 id="figur-14"><span class="figureNo">Figur 14</span> Hvilke kvalifikationer manglede de ansatte?</h3><p id="skillNote" class="desc"></p><div id="skills"></div><p class="source">Arbejdsgiverne kan angive flere svar. Tallene kan derfor ikke lægges sammen.</p></article>
+<article class="card wide"><h3 id="figur-15"><span class="figureNo">Figur 15</span> Ubesatte rekrutteringsforsøg over tid</h3><p class="desc">Søjlerne viser antal på venstre akse. Linjen viser andelen på højre akse. Månederne angiver udgivelsestidspunktet.</p><div class="chart"><canvas id="recruitment" role="img" aria-labelledby="figur-15"></canvas></div>
 <p class="source">Kilde: <a href="https://jobindsats.dk/databank/arbejdsmarked/status-pa-arbejdsmarkedet/virksomhedernes-behov-for-arbejdskraft/virksomhedernes-forgaeves-rekrutteringer/">Jobindsats.dk, STARs rekrutteringssurvey</a> (y25i14). To på hinanden følgende undersøgelser overlapper med tre måneder.</p></article>
 </div></section>
 <div class="note"><a href="#jobindsats">Til toppen</a> · <a href="https://ai-michelklos.github.io/arbejdsmarked/">Tilbage til Arbejdsmarkedet i tal</a></div>
 </div></main>
 <footer>Grafik og databehandling: Michel Klos. Kontakt: <a href="mailto:michel@klos.dk">michel@klos.dk</a></footer>
-<script src="jobs.js?v=20261217f"></script></body></html>
+<script src="jobs.js?v=20261217g"></script></body></html>

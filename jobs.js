@@ -444,7 +444,7 @@
         return '<th scope="col" aria-sort="'+dir+'"><button type="button" aria-label="Sortér efter '+esc(label)+'" title="'+esc(label)+'"><span>'+esc(label)+'</span><abbr>'+short[i]+'</abbr>'+(active?(ascending?' ↑':' ↓'):'')+'</button></th>';
       }).join('');
       const body=rows.map(r=>'<tr><th scope="row">'+esc(r.name)+'</th>'+r.rates.map((v,i)=>cell(v,r.name+', '+data.regions[i])).join('')+'</tr>').join('');
-      table.innerHTML='<table aria-label="Andel ubesatte rekrutteringsforsøg efter stilling og region i procent"><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table>';
+      table.innerHTML='<table aria-labelledby="tabel-1" aria-describedby="regionalPeriod"><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table>';
       const btns=table.querySelectorAll('button');
       btns.forEach((b,i)=>b.onclick=()=>{
         ascending=i===column?!ascending:i===0;column=i;render();
