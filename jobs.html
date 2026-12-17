@@ -1,4 +1,4 @@
-<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Hvor er jobbene? Jobopslag og rekrutteringsudfordringer på det danske arbejdsmarked."><title>Hvor er jobbene?</title><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caladea:wght@400;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="jobs.css?v=20261217e"></head>
+<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Hvor er jobbene? Jobopslag og rekrutteringsudfordringer på det danske arbejdsmarked."><title>Hvor er jobbene?</title><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caladea:wght@400;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="jobs.css?v=20261217f"></head>
 <body><header class="hero"><div class="wrap"><div class="eyebrow">Efterspørgsel efter arbejdskraft</div><h1>Hvor er jobbene?</h1><div class="byline">Udarbejdet af Michel Klos</div><p class="lead">Jobnet viser, hvilke stillinger arbejdsgiverne slår op. Danmarks Statistik opgør antallet af ledige stillinger i hvert kvartal.</p>
 <nav><a href="#kort">Jobkort</a><a href="#fag">Stillinger</a><a href="#pendling">Pendling</a><a href="#branche">Sektorer og brancher</a><a href="#rekruttering">Rekruttering</a></nav>
 </div></header>
@@ -58,10 +58,12 @@
 </section>
 <section id="fag" hidden>
 <div class="origin">Jobindsats.dk · Jobnet</div>
-<h2 id="rankTitle"></h2><p class="intro" id="rankPeriod"></p>
-<div class="third"><article class="card"><h3>Flest nye stillinger</h3><div id="most"></div></article>
-<article class="card"><h3>Størst fremgang</h3><div id="up"></div></article>
-<article class="card"><h3>Størst tilbagegang</h3><div id="down"></div></article></div>
+<h2 id="rankTitle">Hvilke stillinger slår arbejdsgiverne op?</h2>
+<div class="rankTools"><p class="intro" id="rankPeriod"></p>
+<button id="rankToggle" type="button" aria-controls="most up down" aria-expanded="false">Vis top 100</button></div>
+<div class="third"><article class="card"><h3>Flest nye stillinger <small id="mostCount"></small></h3><div class="rankList" id="most"></div></article>
+<article class="card"><h3>Størst fremgang <small id="upCount"></small></h3><div class="rankList" id="up"></div></article>
+<article class="card"><h3>Størst tilbagegang <small id="downCount"></small></h3><div class="rankList" id="down"></div></article></div>
 <p class="source">Kilde: Jobindsats.dk, nyopslåede stillinger på Jobnet (y25i07). Kun offentliggjorte antal indgår. Ændringer kræver tal i begge måneder. Klik på en stilling for at se den på kortet.</p>
 </section>
 <section id="jobhistorik"><div class="origin">Jobindsats.dk · Jobnet</div><article class="card wide"><h3>Nyopslåede stillinger i hele landet pr. måned</h3><div class="chart"><canvas id="vacancies"></canvas></div><p class="source">Kilde: <a href="https://www.jobindsats.dk/information/om-malinger/om-arbejdsmarked/om-status-pa-arbejdsmarkedet/antal-ledige-stillinger-pa-jobnet/">Jobindsats.dk, antal ledige stillinger på Jobnet</a> (y25i07). Omlægningen af Jobnet i december 2024 påvirker tallene i december 2024 og januar 2025.</p></article>
@@ -130,4 +132,4 @@
 <div class="note"><a href="#jobindsats">Til toppen</a> · <a href="https://ai-michelklos.github.io/arbejdsmarked/">Tilbage til Arbejdsmarkedet i tal</a></div>
 </div></main>
 <footer>Grafik og databehandling: Michel Klos. Kontakt: <a href="mailto:michel@klos.dk">michel@klos.dk</a></footer>
-<script src="jobs.js?v=20261217e"></script></body></html>
+<script src="jobs.js?v=20261217f"></script></body></html>

@@ -122,3 +122,14 @@ label{font-size:.86rem;color:var(--brown);font-weight:bold}input,select{font-wei
 @media(max-width:1050px){.regionNames{display:block}}
 
 #pendling .filters label:last-child{flex-grow:1.55}#pendTop .row{padding-block:6px}#pendHelp{margin-top:12px}#pendFocus strong{color:#146298}
+
+.rankTools,#fag h3{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px}
+.rankTools{margin-bottom:16px}
+.rankTools .intro{margin:0}
+#rankToggle{color:var(--brown);font-weight:bold;font-size:.92rem;border-color:var(--cognac);min-width:118px}
+#fag small{font:normal .8rem var(--sans);color:var(--muted);white-space:nowrap}
+.rankList{counter-reset:rank}
+#fag.expanded .rankList{max-height:min(65vh,590px);overflow-y:auto;padding-right:6px}
+.rankList .row{display:grid;grid-template-columns:3.5ch minmax(0,1fr);column-gap:8px;counter-increment:rank}
+.rankList .row::before{content:counter(rank) ".";grid-row:1/3;text-align:right;font-size:.88em;line-height:1.48;color:var(--muted)}
+.rankList .row:focus-visible{outline:2px solid var(--cognac);outline-offset:-2px}

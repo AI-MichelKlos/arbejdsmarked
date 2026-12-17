@@ -308,7 +308,7 @@
     say('mapIntro',mp(p)+' · Vælg et område eller klik på en kommune. Søg efter en bestemt stilling for at se, hvor den er slået op.');
     html('mapSource','Kilde: Jobindsats.dk, nyopslåede stillinger på Jobnet (y25i07). '+(e?'Pr. 1.000 beskæftigede er beregnet med Danmarks Statistiks tal for alle beskæftigede efter arbejdssted i november '+e.year+' (<a href="https://www.statistikbanken.dk/RAS501">RAS501</a>). ':'')+'Grå betyder, at tallet mangler eller er skjult. Arbejdsstedet kan være registreret på virksomhedens adresse. <a href="https://github.com/magnuslarsen/geoJSON-Danish-municipalities">Kortgrundlag</a> fra Geodatastyrelsen og Danske Kommuner. Bornholm er flyttet på kortet.');
     if(!e)$('metric').querySelector('[value=density]').disabled=true;
-    let role=null;
+    let role=null,rankLimit=10,rankArea=null;
     const selectArea=a=>{$('area').value=a;render()};
     const {paths,map,resetView}=municipalMap(geo,lookup,'',selectArea);
     function value(a,m){
@@ -320,6 +320,10 @@
     }
     const search=$('search'),matches=$('matches');
     if(j){
+      $('rankToggle').onclick=()=>{
+        rankLimit=rankLimit===10?100:10;
+        renderRanks($('area').value);
+      };
       search.oninput=()=>{
         const q=norm(search.value);
         if(!q){choose(null);return}
@@ -383,16 +387,28 @@
       say('compNote','Antal nye stillinger pr. måned.'+(a!==DK?' '+a+' på venstre akse og hele landet på højre.':'')+(role!=null?' Huller angiver manglende eller skjulte tal.':''));
       say('leaders',delta?'Største stigninger i kommunerne':'Kommuner med de højeste tal');
       bars('places',ranking.filter(x=>!delta||x.v>0).slice(0,5),r=>selectArea(r.label));
-      if(!j)return;
+      if(j&&a!==rankArea)renderRanks(a);
+    }
+    function renderRanks(a){
+      rankArea=a;
+      const expanded=rankLimit===100;
       $('fag').hidden=false;
-      say('rankTitle','Hvilke stillinger slår arbejdsgiverne op?');
+      $('fag').classList.toggle('expanded',expanded);
       say('rankPeriod',a+' · Alle stillinger i '+mp(p)+' sammenlignet med '+mp(prev)+'. Ændringer er vist i antal.');
       const current=j.areas[a].at(-1),past=j.areas[a][0];
       const list=Object.entries(current).map(([i,v])=>({i:+i,label:roleName(j.names[i]),v,d:diff(v,past[i])}));
-      const go=row=>choose(row.i,true);
-      bars('most',list.sort((l,r)=>r.v-l.v).slice(0,10),go);
+      $('rankToggle').hidden=list.length<=10;
+      $('rankToggle').setAttribute('aria-expanded',String(expanded));
+      say('rankToggle',expanded?'Vis top 10':'Vis top 100');
+      function showRanks(id,rows){
+        const top=rows.slice(0,rankLimit);
+        say(id+'Count',top.length+' af '+rows.length);
+        bars(id,top,row=>choose(row.i,true));
+        $(id).scrollTop=0;
+      }
+      showRanks('most',list.sort((l,r)=>r.v-l.v));
       for(const [id,factor] of [['up',1],['down',-1]]){
-        bars(id,list.filter(r=>r.d*factor>0).sort((l,r)=>factor*(r.d-l.d)).slice(0,10).map(r=>({...r,v:r.d,display:sign(r.d)+fmt(r.d)})),go);
+        showRanks(id,list.filter(r=>r.d*factor>0).sort((l,r)=>factor*(r.d-l.d)).map(r=>({...r,v:r.d,display:sign(r.d)+fmt(r.d)})));
       }
     }
     render();
