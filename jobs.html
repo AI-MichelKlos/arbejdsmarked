@@ -1,6 +1,6 @@
-<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Hvor er jobbene? Jobopslag og rekrutteringsudfordringer på det danske arbejdsmarked."><title>Hvor er jobbene?</title><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caladea:wght@400;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="jobs.css?v=20261217c"></head>
-<body><header class="hero"><div class="wrap"><div class="eyebrow">Efterspørgsel efter arbejdskraft</div><h1>Hvor er jobbene?</h1><div class="byline">Udarbejdet af Michel Klos</div><p class="lead">Jobnet viser, hvilke stillinger arbejdsgiverne slår op. STAR undersøger, om de får ansat nogen. Danmarks Statistik opgør, hvor mange stillinger der står ledige.</p>
-<nav><a href="#kort">Jobkort</a><a href="#fag">Stillinger</a><a href="#maal">Jobmål</a><a href="#rekruttering">Rekruttering</a><a href="#branche">Sektorer og brancher</a></nav>
+<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Hvor er jobbene? Jobopslag og rekrutteringsudfordringer på det danske arbejdsmarked."><title>Hvor er jobbene?</title><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caladea:wght@400;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="jobs.css?v=20261217d"></head>
+<body><header class="hero"><div class="wrap"><div class="eyebrow">Efterspørgsel efter arbejdskraft</div><h1>Hvor er jobbene?</h1><div class="byline">Udarbejdet af Michel Klos</div><p class="lead">Jobnet viser, hvilke stillinger arbejdsgiverne slår op. Danmarks Statistik opgør, hvor mange stillinger der står ledige.</p>
+<nav><a href="#kort">Jobkort</a><a href="#fag">Stillinger</a><a href="#branche">Sektorer og brancher</a><a href="#rekruttering">Rekruttering</a></nav>
 </div></header>
 <main><div class="wrap">
 <div id="status" class="status" role="status">Henter de seneste tal …</div>
@@ -14,15 +14,8 @@
 <div id="jobCount" class="numbers"></div>
 <a class="more" href="#jobhistorik">Se udviklingen på Jobnet</a>
 </article>
-<article class="card" id="surveySummary">
-<div class="origin">STARs rekrutteringssurvey · Kvartalsvis udgivelse</div>
-<h3>Hvor ofte forblev stillingen ubesat?</h3>
-<p id="surveySummaryText"></p>
-<div id="kpis" class="numbers"></div>
-<a class="more" href="#rekruttering">Se resultaterne af undersøgelsen</a>
-</article>
+<aside id="people" class="card" hidden></aside>
 </div>
-<aside id="people" hidden></aside>
 </div>
 <div class="overview dst" id="dstSummary">
 <div class="between"><h2>Danmarks Statistik <span>Hele landet</span></h2><small id="dstUpdated"></small></div>
@@ -36,6 +29,7 @@
 <div class="between"><a class="more" href="#branche">Se udviklingen og branchefordelingen</a><a class="more" href="https://www.statistikbanken.dk/LSK12">Statistikbanken · LSK12</a></div>
 </article>
 </div>
+<p class="note overlap"><strong>Hvorfor kan man ikke lægge tallene sammen?</strong> En stilling, der bliver slået op på Jobnet i maj og stadig står ledig på en tællingsdato i juni, kan indgå i begge opgørelser.</p>
 <section id="kort" hidden>
 <div class="origin" id="mapOrigin">Jobindsats.dk · Jobnet</div>
 <h2>Hvor søger virksomhederne medarbejdere?</h2>
@@ -72,21 +66,34 @@
 </section>
 <section id="jobhistorik"><div class="origin">Jobindsats.dk · Jobnet</div><article class="card wide"><h3>Nyopslåede stillinger i hele landet pr. måned</h3><div class="chart"><canvas id="vacancies"></canvas></div><p class="source">Kilde: <a href="https://www.jobindsats.dk/information/om-malinger/om-arbejdsmarked/om-status-pa-arbejdsmarkedet/antal-ledige-stillinger-pa-jobnet/">Jobindsats.dk, antal ledige stillinger på Jobnet</a> (y25i07). Omlægningen af Jobnet i december 2024 påvirker tallene i december 2024 og januar 2025.</p></article>
 </section>
-<section id="maal" hidden>
-<div class="origin">Jobindsats.dk · Lediges jobmål og stillinger på Jobnet</div>
-<h2>Hvilke job søger a-kassernes ledige medlemmer?</h2>
-<p class="intro">Sammenlign de job, dagpengemodtagerne har angivet i deres CV, med de stillinger, der bliver slået op på Jobnet i hele landet.</p>
-<article class="card">
-<div class="filters"><label>A-kasse<select id="fund"></select></label><label>Vis de ti største efter<select id="order"><option value="target">Jobmål</option><option value="demand">Nyopslåede stillinger</option></select></label></div>
-<h3 id="matchTitle"></h3><div id="key"><span>Andel af jobmål</span><span>Andel af nye stillinger</span></div>
-<div id="compare"></div>
-<p class="desc">Klik på en stilling for at se den geografiske fordeling. Hver ledig tæller én gang fordelt ligeligt på sine jobmål. Jobmålene opgøres i månedens sidste uge, mens stillingerne dækker hele måneden. Forskellen viser ikke i sig selv mangel på arbejdskraft.</p>
-<p class="source">Kilde: Jobindsats.dk, <a href="https://www.jobindsats.dk/information/om-malinger/om-arbejdsmarked/om-status-pa-arbejdsmarkedet/lediges-jobmal-arbejdskraftreserve-esco-star/">Lediges jobmål</a> (y25i13_esco) og nyopslåede stillinger på Jobnet (y25i07). Begge andele er beregnet af de offentliggjorte landstotaler. Små tal kan være skjult.</p>
-</article></section>
+<section id="branche" class="dst">
+<div class="origin">Danmarks Statistik · Statistikbanken · Kvartalstal</div>
+<h2>Ledige stillinger fordelt på sektorer og brancher</h2>
+<p class="intro">Sektorer viser, om arbejdspladsen er privat eller offentlig. Brancher viser, hvad arbejdspladsen beskæftiger sig med. Én branche kan rumme både private og offentlige arbejdspladser.</p>
+<div class="grid"><article class="card wide" id="sectors"><h3>Ledige stillinger i den private og offentlige sektor</h3><div class="chart"><canvas id="allVacancies"></canvas></div><p class="source">Kilde: Danmarks Statistik, <a href="https://www.statistikbanken.dk/LSK12">LSK12</a>. Opgørelsen dækker hele landet fra 2026. De to dele af hver søjle udgør tilsammen det samlede antal ledige stillinger.</p></article>
+<article class="card wide" id="industry"><h3>Ledige stillinger efter branche</h3><p class="desc" id="branchPeriod"></p><div id="branches"></div><p class="source">Kilde: Danmarks Statistik, <a href="https://www.statistikbanken.dk/LSK11">LSK11</a>. Procenten er andelen af alle stillinger i den enkelte branche, som står ledige. Kun brancher med offentliggjorte antal er vist.</p></article></div></section>
 <section id="rekruttering">
-<div class="origin">Jobindsats.dk · STARs rekrutteringssurvey</div>
-<h2>Hvor er det svært at rekruttere?</h2>
+<div class="origin">Jobindsats.dk · STARs rekrutteringssurvey · Kvartalsvis udgivelse</div>
+<div class="between"><h2>Hvor er det svært at rekruttere?</h2><small id="surveyUpdated"></small></div>
 <p id="surveyPeriod" class="intro"></p>
+<div id="surveyStatus" role="status"></div>
+<div class="overview" id="surveySummary">
+<article class="card">
+<h3>Hvor ofte forblev stillingen ubesat?</h3>
+<p id="surveySummaryText"></p>
+<div id="kpis" class="numbers"></div>
+<p class="method" id="rateSource"></p>
+</article>
+</div>
+<article class="card" id="regionalCard" hidden>
+<h3>Ubesatte rekrutteringsforsøg efter stilling og region</h3>
+<p id="regionalPeriod" class="desc"></p>
+<p class="howto">Hver celle viser, hvor stor en andel af rekrutteringsforsøgene der endte uden ansættelse. Vælg en kolonne for at sortere stillingerne.</p>
+<div class="heatkey"><span>Lav andel</span><i aria-hidden="true"></i><span>Høj andel</span><span class="noData">Tal mangler</span></div>
+<details class="regionNames"><summary>Forkortelser for områderne</summary><p>DK er hele landet. De fem regioner står i rækkefølgen Hovedstaden, Sjælland, Syddanmark, Midtjylland og Nordjylland.</p></details>
+<div id="regionalTable"></div>
+<p class="source">Kilde: <a href="https://jobindsats.dk/databank/arbejdsmarked/status-pa-arbejdsmarkedet/virksomhedernes-behov-for-arbejdskraft/virksomhedernes-forgaeves-rekrutteringer/">Jobindsats.dk, STARs rekrutteringssurvey</a> (y25i14). Tabellen følger opdelingen i <a href="https://star.dk/media/vnecmkwm/rekrutteringssurvey-vinter-2026.pdf#page=9">figur 4 i vinterrapporten 2026</a>. Tallene er afrundet til hele procent. Skravering betyder, at der ikke er offentliggjort et tal, fx på grund af for få svar. Landstallet er opgjort af STAR.</p>
+</article>
 <article class="card" id="outcomes" hidden><h3>Hvem fik virksomhederne ansat?</h3>
 <div id="stack"></div><div id="breakdown"></div>
 <p class="source">Kilde: STARs rekrutteringssurvey. Andelene her er beregnet ud fra de offentliggjorte antal og vist med én decimal.</p>
@@ -97,14 +104,7 @@
 <article class="card wide"><h3>Ubesatte rekrutteringsforsøg over tid</h3><p class="desc">Søjlerne viser antal på venstre akse. Linjen viser andelen på højre akse. Månederne angiver udgivelsestidspunktet.</p><div class="chart"><canvas id="recruitment"></canvas></div>
 <p class="source">Kilde: <a href="https://jobindsats.dk/databank/arbejdsmarked/status-pa-arbejdsmarkedet/virksomhedernes-behov-for-arbejdskraft/virksomhedernes-forgaeves-rekrutteringer/">Jobindsats.dk, STARs rekrutteringssurvey</a> (y25i14). To på hinanden følgende undersøgelser overlapper med tre måneder.</p></article>
 </div></section>
-<section id="branche" class="dst">
-<div class="origin">Danmarks Statistik · Statistikbanken · Kvartalstal</div>
-<h2>Ledige stillinger fordelt på sektorer og brancher</h2>
-<p class="intro">Sektorer viser, om arbejdspladsen er privat eller offentlig. Brancher viser, hvad arbejdspladsen beskæftiger sig med. Én branche kan rumme både private og offentlige arbejdspladser.</p>
-<div class="grid"><article class="card wide" id="sectors"><h3>Ledige stillinger i den private og offentlige sektor</h3><div class="chart"><canvas id="allVacancies"></canvas></div><p class="source">Kilde: Danmarks Statistik, <a href="https://www.statistikbanken.dk/LSK12">LSK12</a>. Opgørelsen dækker hele landet fra 2026. De to dele af hver søjle udgør tilsammen det samlede antal ledige stillinger.</p></article>
-<article class="card wide" id="industry"><h3>Ledige stillinger efter branche</h3><p class="desc" id="branchPeriod"></p><div id="branches"></div><p class="source">Kilde: Danmarks Statistik, <a href="https://www.statistikbanken.dk/LSK11">LSK11</a>. Procenten er andelen af alle stillinger i den enkelte branche, som står ledige. Kun brancher med offentliggjorte antal er vist.</p></article></div></section>
-<div class="note"><strong>Hvorfor kan man ikke lægge tallene sammen?</strong><p>En stilling, der bliver slået op på Jobnet i maj og stadig står ledig på en tællingsdato i juni, kan indgå i begge opgørelser. STARs undersøgelse belyser, hvordan rekrutteringen endte.</p>
-<a href="https://ai-michelklos.github.io/arbejdsmarked/">Tilbage til Arbejdsmarkedet i tal</a></div>
+<div class="note"><a href="#jobindsats">Til toppen</a> · <a href="https://ai-michelklos.github.io/arbejdsmarked/">Tilbage til Arbejdsmarkedet i tal</a></div>
 </div></main>
 <footer>Grafik og databehandling: Michel Klos. Kontakt: <a href="mailto:michel@klos.dk">michel@klos.dk</a></footer>
-<script src="jobs.js?v=20261217c"></script></body></html>
+<script src="jobs.js?v=20261217d"></script></body></html>

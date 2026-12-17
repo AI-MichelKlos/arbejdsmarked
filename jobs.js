@@ -174,7 +174,7 @@
     return null;
   }
   function options(id,values){
-    $(id).replaceChildren(...values.map(v=>new Option(v==='I alt'?'Alle a-kasser':v,v)));
+    $(id).replaceChildren(...values.map(v=>new Option(v,v)));
   }
   function track(v,max,color=''){
     return '<span class="track"><i style="width:'+Math.min(100,100*Math.abs(v)/(max||1))+'%;'+(color?'background:'+color:'')+'"></i></span>';
@@ -193,11 +193,15 @@
     const series={};
     old?.labels.forEach((p,i)=>series[p]={open:old.attempts[i],rate:old.rate[i]});
     Object.assign(series,survey?.series);
+    for(const obs of Object.values(series)){
+      if(obs.total>0 && obs.open!=null)obs.rate=Math.round(obs.open/obs.total*1000)/10;
+    }
     const dates=Object.keys(series).sort().filter(p=>p<=period);
     const d=series[period],prev=series[lastYear(period)];
     const month=(n)=>new Date(+period.slice(0,4),+period.slice(-2)-1-n,1).toLocaleDateString('da-DK',{month:'long',year:'numeric'});
     say('surveySummaryText','STAR spørger arbejdsgiverne, om de fik ansat nogen. Udgivelsen fra '+month(0)+' bygger på jobopslag fra '+month(9)+' til '+month(4)+'.');
-    say('surveyPeriod','Udgivet i '+month(0)+'. Undersøgelsen bygger på stillingsopslag fra '+month(9)+' til '+month(4)+'. Et forsøg er ubesat, når arbejdsgiveren ikke har ansat nogen.');
+    say('surveyPeriod','Et rekrutteringsforsøg er ubesat, når arbejdsgiveren ikke fik ansat nogen. En ansættelse, hvor medarbejderen manglede nogle af de ønskede kvalifikationer, opgøres særskilt.');
+    say('rateSource',d.total?'Landsandelen er beregnet ud fra Jobindsats’ antal og vist med én decimal. Regionstabellen viser Jobindsats’ afrundede andele i hele procent.':'Kilde: Jobindsats.dk, STARs rekrutteringssurvey.');
     say('topPeriod','Hele landet · '+mp(period)+' · antal efter stilling');
     bars('occupations',(survey?.top||old.topOccupations).slice(0,15).map(r=>({label:r.name,v:r.value})));
     if(survey){
@@ -210,9 +214,9 @@
     }else warn('Viser senest gemte tal for rekruttering. Fordelingen og kvalifikationerne kunne ikke hentes.');
     recruitment('recruitment',dates,dates.map(p=>series[p].open),dates.map(p=>series[p].rate));
     return [kpi('Ubesatte rekrutteringsforsøg',fmt(d.open), (d.total?'ud af '+fmt(d.total)+' rekrutteringsforsøg':'rekrutteringsforsøg')+annual(d.open,prev?.open)),
-      kpi('Andel ubesatte',pct(d.rate),'af alle forsøg, afrundet af STAR'+annual(d.rate,prev?.rate,' procentpoint'))];
+      kpi('Andel ubesatte',pct(d.rate),'af alle rekrutteringsforsøg'+annual(d.rate,prev?.rate,' procentpoint'))];
   }
-  function explorer(o,j,e,geo,g){
+  function explorer(o,j,e,geo){
     const p=o.latestPeriod, prev=lastYear(p);
     const areas=Object.keys(o.areas).sort((a,b)=>a.localeCompare(b,'da'));
     const municipalities=areas.filter(a=>a!==DK&&!a.startsWith('Region '));
@@ -345,23 +349,48 @@
       }
     }
     render();
-    if(!g||!j)return;
-    const m=g.latestPeriod,idx=j.periods.indexOf(m);
-    if(idx<0){warn('Der mangler en fælles periode for jobmål og stillinger.');return}
-    $('maal').hidden=false;
-    options('fund',['I alt',...Object.keys(g.funds).filter(f=>f!=='I alt').sort((a,b)=>a.localeCompare(b,'da'))]);
-    function comparison(){
-      const f=g.funds[$('fund').value],order=$('order').value;
-      say('matchTitle',$('fund').selectedOptions[0].text+' · Hele landet · '+mp(m));
-      const share=(n,total)=>n==null||!total?null:n*100/total;
-      const list=j.names.map((n,i)=>({i,label:roleName(n),target:share(f.roles[n],f.total),demand:share(j.areas[DK][idx][i],o.areas[DK][m])}))
-        .filter(row=>row[order]!=null).sort((a,b)=>b[order]-a[order]).slice(0,10);
-      const max=Math.max(...list.flatMap(r=>[r.target,r.demand]));
-      const pair=n=>'<span class="pair">'+track(n,max)+'<span>'+(n==null?'Skjult':n>0&&n<.05?'&lt; 0,1 %':pct(n))+'</span></span>';
-      html('compare',list.map((r,i)=>'<button class="row">'+(i+1)+'. '+esc(r.label)+pair(r.target)+pair(r.demand)+'</button>').join(''));
-      [...$('compare').children].forEach((el,i)=>el.onclick=()=>{$('area').value=DK;$('metric').value='count';choose(list[i].i,true)});
+  }
+  function regionalTable(data,period){
+    const showError=msg=>say('surveyStatus',[$('surveyStatus').textContent,msg].filter(Boolean).join(' '));
+    if(!data || data.latestPeriod!==period || data.regions?.length!==6 ||
+       data.rows?.length!==24 || !data.rows.every(row=>row.rates?.length===6)){
+      showError('Regionstal for denne udgivelse er ikke tilgængelige.');return;
     }
-    $('fund').onchange=$('order').onchange=comparison;comparison();
+    const headings=['Stilling',...data.regions];
+    const short=['Stilling','DK','Hov.','Sjæl.','Syd','Midt','Nord'];
+    const colors=['#f8eee3','#f1d6b7','#e8b485','#d99359','#b66535','#904522','#642912'];
+    const max=Math.max(1,...data.rows.flatMap(row=>row.rates).filter(Number.isFinite));
+    const cell=(value,label)=>{
+      if(!Number.isFinite(value))return '<td class="unpublished" aria-label="'+esc(label)+', tal mangler" title="Tal mangler"><span aria-hidden="true">·</span></td>';
+      const level=Math.min(colors.length-1,Math.floor(value/max*colors.length));
+      const text=fmt(value)+' %';
+      return '<td style="background:'+colors[level]+';color:'+(level>=4?'white':'#2b211b')+'" title="'+esc(label)+' · '+text+'">'+text+'</td>';
+    };
+    let column=1,ascending=false;
+    const table=$('regionalTable');
+    function render(){
+      const rows=[...data.rows].sort((a,b)=>{
+        const alpha=a.name.localeCompare(b.name,'da');
+        if(!column)return ascending?alpha:-alpha;
+        const x=a.rates[column-1],y=b.rates[column-1];
+        if(x==null||y==null)return (x==null)-(y==null)||alpha;
+        return (ascending?x-y:y-x)||alpha;
+      });
+      const head=headings.map((label,i)=>{
+        const active=column===i,dir=active?(ascending?'ascending':'descending'):'none';
+        return '<th scope="col" aria-sort="'+dir+'"><button type="button" aria-label="Sortér efter '+esc(label)+'" title="'+esc(label)+'"><span>'+esc(label)+'</span><abbr>'+short[i]+'</abbr>'+(active?(ascending?' ↑':' ↓'):'')+'</button></th>';
+      }).join('');
+      const body=rows.map(r=>'<tr><th scope="row">'+esc(r.name)+'</th>'+r.rates.map((v,i)=>cell(v,r.name+', '+data.regions[i])).join('')+'</tr>').join('');
+      table.innerHTML='<table aria-label="Andel ubesatte rekrutteringsforsøg efter stilling og region i procent"><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table>';
+      const btns=table.querySelectorAll('button');
+      btns.forEach((b,i)=>b.onclick=()=>{
+        ascending=i===column?!ascending:i===0;column=i;render();
+        table.querySelectorAll('button')[i].focus({preventScroll:true});
+      });
+    }
+    say('regionalPeriod',data.rows.length+' stillinger · Udgivet '+mp(period)+' · Andel i procent');
+    $('regionalCard').hidden=false;
+    render();
   }
   async function start(){
     const at=Date.now();
@@ -372,16 +401,19 @@
       if(!d||d.latestPeriod!==status?.sourceStatus[name]?.latestPeriod)d=await load(alt+path)||d;
       return d;
     };
-    const [survey,o,e,j,g]=await Promise.all(['survey','overview','employment','occupations','goals'].map(file));
+    const [survey,o,e,j,regional]=await Promise.all(['survey','overview','employment','occupations','regional'].map(file));
     say('status','');
     if(!window.Chart)warn('Tidsserierne kunne ikke vises. Prøv at genindlæse siden.');
     if(!status)warn('Kildernes opdateringsstatus er ikke tilgængelig.');
     else{
-      say('updated','Jobnet og rekruttering kontrolleret '+new Date(status.checkedAt).toLocaleDateString('da-DK',{dateStyle:'long'}));
-      const names={survey:'Rekruttering',overview:'Jobnet',employment:'Beskæftigelse',goals:'Jobmål',occupations:'Stillinger'};
-      for(const [k,d] of Object.entries({survey,overview:o,employment:e,goals:g,occupations:j})){
+      say('updated','Jobnet kontrolleret '+new Date(status.checkedAt).toLocaleDateString('da-DK',{dateStyle:'long'}));
+      const names={survey:'Rekruttering',overview:'Jobnet',employment:'Beskæftigelse',occupations:'Stillinger'};
+      for(const [k,d] of Object.entries({survey,overview:o,employment:e,occupations:j})){
         const info=status.sourceStatus[k];
-        if(!d||info?.state!=='ok'||d.latestPeriod!==info.latestPeriod)warn(names[k]+': Opdateringen er ufuldstændig.');
+        if(!d||info?.state!=='ok'||d.latestPeriod!==info.latestPeriod){
+          if(k==='survey')say('surveyStatus','Opdateringen af rekrutteringstal er ufuldstændig.');
+          else warn(names[k]+': Opdateringen er ufuldstændig.');
+        }
       }
     }
     
@@ -397,6 +429,9 @@
     const recruitmentCards=recruitmentPanel(survey,main?.failedRecruitment);
     $('surveySummary').hidden=!recruitmentCards.length;
     html('kpis',recruitmentCards.join(''));
+    if(status?.sourceStatus?.regional?.state==='stale')say('surveyStatus','Seneste opdatering af regionstal mislykkedes. Her vises de gemte tal fra samme udgivelse.');
+    if(status?.sourceStatus?.survey?.checkedAt)say('surveyUpdated','Kontrolleret '+new Date(status.sourceStatus.survey.checkedAt).toLocaleDateString('da-DK',{dateStyle:'long'}));
+    if(recruitmentCards.length)regionalTable(regional,survey?.latestPeriod||main?.failedRecruitment?.topPeriod);
     if(dst){
       const a=dst.allVacancies,i=a.labels.length-1,year=a.labels.indexOf(lastYear(a.labels[i]));
       const publicCounts=a.count.map((v,k)=>diff(v,a.privateCount[k]));
@@ -422,11 +457,11 @@
     if(u?.labels?.length){
       const m=u.labels.at(-1);
       $('people').hidden=false;
-      const n=u.total.at(-1),delta=diff(n,u.total[u.labels.indexOf(lastYear(m))]);
-      html('people','<strong>Ledighed i '+mp(m)+'</strong> · '+fmt(n)+' bruttoledige'+(delta==null?'':' ('+sign(delta)+fmt(delta)+' på et år)')+'. Jobindsats omregner de ledige timer til fuldtidspersoner og korrigerer for sæsonudsving. <a href="https://jobindsats.dk/information/om-malinger/om-arbejdsmarked/om-status-pa-arbejdsmarkedet/ledighed-saesonkorrigeret-antal-fuldtidsledige/">Om målingen af ledighed</a>');
+      const n=u.total.at(-1);
+      html('people','<div class="origin">Ledighed · Månedstal</div><h3>Hvor stor var ledigheden?</h3><p>Jobindsats omregner de ledige timer til fuldtidspersoner og korrigerer for sæsonudsving.</p><div class="numbers">'+kpi('Bruttoledige',fmt(n),mp(m)+' · fuldtidspersoner'+annual(n,u.total[u.labels.indexOf(lastYear(m))]))+'</div><a class="more" href="https://jobindsats.dk/information/om-malinger/om-arbejdsmarked/om-status-pa-arbejdsmarkedet/ledighed-saesonkorrigeret-antal-fuldtidsledige/">Om målingen af ledighed</a>');
     }else warn('Bruttoledighed mangler.');
     
-    if(o)explorer(o,j?.latestPeriod===o.latestPeriod?j:null,e,geo,g);
+    if(o)explorer(o,j?.latestPeriod===o.latestPeriod?j:null,e,geo);
     else warn('Kommunetallene kunne ikke hentes.');
     for(const a of document.querySelectorAll('nav a'))a.hidden=$(a.hash.slice(1)).hidden;
   }
