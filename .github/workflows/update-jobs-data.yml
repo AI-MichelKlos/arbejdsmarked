@@ -11,6 +11,7 @@ on:
       - main
     paths:
       - "scripts/update_jobs_data.py"
+      - "scripts/update_pendling.py"
       - ".github/workflows/update-jobs-data.yml"
 
 permissions:
@@ -36,13 +37,20 @@ jobs:
           python -m py_compile scripts/update_jobs_data.py
           python scripts/update_jobs_data.py
           python -m json.tool data/jobs-statbank.json > /dev/null
+      - name: Opdater pendling ved nye tal fra PEND100
+        id: pendling
+        continue-on-error: true
+        run: |
+          python scripts/update_pendling.py
+          python -m json.tool data/jobs-pendling.json > /dev/null
       - name: Gem nye tal
         run: |
           git add data/jobs-statbank.json
+          if [ -f data/jobs-pendling.json ]; then git add data/jobs-pendling.json; fi
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "Dashboard automation"
           git config user.email "dashboard-automation@users.noreply.github.com"
-          git commit -m "Opdater ledige stillinger fra Statistikbanken"
+          git commit -m "Opdater ledige stillinger og pendling fra Statistikbanken"
           for attempt in 1 2 3; do
             if git push; then
               exit 0
@@ -53,4 +61,6 @@ jobs:
             sleep $((attempt * 10))
             git pull --rebase origin main
           done
-
+      - name: Kontroller pendling
+        if: steps.pendling.outcome == 'failure'
+        run: exit 1
