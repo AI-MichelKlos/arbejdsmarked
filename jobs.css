@@ -77,7 +77,7 @@ label{font-size:.86rem;color:var(--brown);font-weight:bold}input,select{font-wei
 
 #jobindsats #people{display:flex;flex-direction:column;align-items:stretch;margin:0;padding:22px;border-top:3px solid var(--cognac);background:#fff;font-size:1rem}
 #people a.more{margin:0}#people .kpi strong{color:var(--brown)}
-#rekruttering{border-top:2px solid var(--sand-strong);padding-top:28px}
+
 #rekruttering small#surveyUpdated{color:var(--muted)}
 #surveyStatus:not(:empty){padding:12px;background:var(--sand);margin-bottom:14px}
 #surveySummary{margin-bottom:16px}
@@ -172,3 +172,28 @@ label{font-size:.86rem;color:var(--brown);font-weight:bold}input,select{font-wei
  #surveyRegions select{font-size:16px;text-overflow:ellipsis}
 }
 #regionJump{margin-top:12px}
+
+/* Numbered themes and links for sharing */
+.hero nav{gap:9px 20px}
+.hero nav a{display:inline-flex;align-items:center;gap:7px;min-height:36px;text-decoration:none}
+.hero nav a:hover,.hero nav a:focus-visible{text-decoration:underline}
+.hero nav b{display:inline-grid;place-items:center;min-width:24px;height:24px;border:1px solid var(--sand-strong);border-radius:50%;font-size:.77rem}
+#overblik{margin-top:0}
+section[aria-labelledby]:not(#overblik){border-top:2px solid var(--sand-strong);padding-top:24px}
+.themeHead{display:flex;justify-content:space-between;align-items:center;gap:10px 24px;margin-bottom:12px}
+.themeHead h2{margin:0;font-size:clamp(1.7rem,3vw,2.1rem);line-height:1.16;overflow-wrap:anywhere;hyphens:auto}
+.themeHead h2 span{display:block;color:var(--cognac);font:700 .82rem/1.3 var(--sans);letter-spacing:.09em;text-transform:uppercase;margin-bottom:5px}
+.copyTheme{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 12px;color:var(--brown);border-color:var(--stone);font-size:.86rem;font-weight:bold}
+.copyTheme:before{content:"";width:16px;height:16px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234a3428' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M9 15l6-6m-2-3 2-2a4.25 4.25 0 0 1 6 6l-4 4a4 4 0 0 1-4 1M11 18l-2 2a4.25 4.25 0 0 1-6-6l4-4a4 4 0 0 1 4-1'/%3E%3C/svg%3E")}
+.copyTheme:hover,.copyTheme:focus-visible{border-color:var(--cognac);background:var(--sand)}
+.themeSource .origin{margin:0}
+#jobhistorik{margin-top:28px;scroll-margin-top:12px}
+#overblik .between h2{font-size:1.35rem}
+@media(max-width:680px){
+ .hero nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px}
+ .hero nav a{font-size:.86rem;min-height:44px;line-height:1.3}
+ .themeHead{position:relative;display:block}
+ .themeHead h2{font-size:1.55rem}
+ .themeHead h2 span{display:flex;align-items:center;min-height:44px}
+ .themeHead .copyTheme{position:absolute;top:0;right:0;font-size:.81rem}
+}

@@ -523,6 +523,36 @@
     render();
     $('surveyRegions').hidden=$('regionJump').hidden=false;
   }
+  function setupThemeLinks(){
+    for(const button of document.querySelectorAll('.copyTheme')){
+      const url=new URL('https://ai-michelklos.github.io/Dashboard/app/');
+      url.searchParams.set('tema',button.dataset.theme);
+      const label=button.querySelector('span');
+      let reset;
+      button.onclick=async()=>{
+        clearTimeout(reset);
+        try{
+          await navigator.clipboard.writeText(url.href);
+          label.textContent='Link kopieret';
+          reset=setTimeout(()=>{label.textContent='Kopiér link'},2500);
+        }catch{
+          // In browsers that disallow clipboard writes, let the reader copy manually.
+          window.prompt('Kopiér linket til temaet',url.href);
+        }
+      };
+    }
+  }
+  async function showLinkedSection(){
+    // Maps and rankings are hidden until the asynchronous data loads finish.
+    await document.fonts?.ready;
+    const target=$(window.location.hash.slice(1));
+    if(!target)return;
+    if(target.closest('[hidden]')){
+      warn('Det valgte afsnit er ikke tilgængeligt lige nu.');
+      return;
+    }
+    target.scrollIntoView({block:'start',behavior:'instant'});
+  }
   async function start(){
     const at=Date.now();
     const [main,dst,status,geo,pend]=await Promise.all([load(root+'dashboard-data.json?v='+at),load('data/jobs-statbank.json?v='+at),load(alt+'jobs/status.json?v='+at).then(s=>s||load(root+'jobs/status.json?v='+at)),load('data/jobs-map.json'),load('data/jobs-pendling.json?v='+at)]);
@@ -596,7 +626,9 @@
     else warn('Kommunetallene kunne ikke hentes.');
     if(!commuting(pend,geo))warn('Pendlingstallene kunne ikke hentes.');
     if(recruitmentCards.length)surveyRegions(regionTotals,survey,geo,status);
+    $('stillinger').hidden=$('fag').hidden&&$('jobhistorik').hidden;
     for(const a of document.querySelectorAll('nav a'))a.hidden=$(a.hash.slice(1)).hidden;
   }
-  start().catch(error=>{console.error(error);warn('En del af visningen kunne ikke indlæses. Prøv at genindlæse siden.')});
+  setupThemeLinks();
+  start().then(showLinkedSection).catch(error=>{console.error(error);warn('En del af visningen kunne ikke indlæses. Prøv at genindlæse siden.')});
 })();
