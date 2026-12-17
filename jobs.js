@@ -127,35 +127,24 @@
     });
   }
 
-  function sectorVacancies(id, data) {
+  function sectorVacancies(id, data, publicCounts) {
+    if(!window.Chart) return;
     const options = baseOpts(true);
+    options.scales.x.stacked = options.scales.y.stacked = true;
+    options.scales.x.ticks.callback = function(i){return qp(this.getLabelForValue(i))};
+    options.plugins.legend.onClick = () => {};
     options.plugins.tooltip.callbacks = {
       title: items => items.length ? qp(items[0].label) : '',
-      label: ctx => ctx.dataset.label + ': ' + nf0.format(ctx.parsed.y)
+      label: ctx => ctx.dataset.label + ': ' + fmt(ctx.parsed.y),
+      footer: items => items.length ? 'I alt: ' + fmt(data.count[items[0].dataIndex]) : ''
     };
-
-    if(!window.Chart) return;
     Chart.getChart(id)?.destroy();
-    new Chart(document.getElementById(id), {
-      type: 'bar',
-      data: {
-        labels: data.labels || [],
-        datasets: [
-          {
-            label: 'Alle sektorer',
-            data: data.count || [],
-            backgroundColor: C.s1,
-            borderRadius: 3
-          },
-          {
-            label: 'Private virksomheder',
-            data: data.privateCount || [],
-            backgroundColor: C.s2,
-            borderRadius: 3
-          }
-        ]
-      },
-      options
+    new Chart($(id), {
+      type:'bar',options,
+      data:{labels:data.labels,datasets:[
+        {label:'Privat sektor',data:data.privateCount,backgroundColor:C.s2,maxBarThickness:110},
+        {label:'Offentlig sektor',data:publicCounts,backgroundColor:C.s1,maxBarThickness:110}
+      ]}
     });
   }
 
@@ -207,6 +196,7 @@
     const dates=Object.keys(series).sort().filter(p=>p<=period);
     const d=series[period],prev=series[lastYear(period)];
     const month=(n)=>new Date(+period.slice(0,4),+period.slice(-2)-1-n,1).toLocaleDateString('da-DK',{month:'long',year:'numeric'});
+    say('surveySummaryText','STAR spørger arbejdsgiverne, om de fik ansat nogen. Udgivelsen fra '+month(0)+' bygger på jobopslag fra '+month(9)+' til '+month(4)+'.');
     say('surveyPeriod','Udgivet i '+month(0)+'. Undersøgelsen bygger på stillingsopslag fra '+month(9)+' til '+month(4)+'. Et forsøg er ubesat, når arbejdsgiveren ikke har ansat nogen.');
     say('topPeriod','Hele landet · '+mp(period)+' · antal efter stilling');
     bars('occupations',(survey?.top||old.topOccupations).slice(0,15).map(r=>({label:r.name,v:r.value})));
@@ -219,8 +209,8 @@
       bars('skills',Object.entries(survey.skills).map(([k,v])=>({label:k[0].toUpperCase()+k.slice(1),v})).sort((a,b)=>b.v-a.v));
     }else warn('Viser senest gemte tal for rekruttering. Fordelingen og kvalifikationerne kunne ikke hentes.');
     recruitment('recruitment',dates,dates.map(p=>series[p].open),dates.map(p=>series[p].rate));
-    return [kpi('Ubesatte rekrutteringsforsøg',fmt(d.open),'Udgivet '+mp(period)+annual(d.open,prev?.open)),
-      kpi('Andel ubesatte',pct(d.rate),'Udgivet '+mp(period)+' · afrundet af STAR'+annual(d.rate,prev?.rate,' procentpoint'))];
+    return [kpi('Ubesatte rekrutteringsforsøg',fmt(d.open), (d.total?'ud af '+fmt(d.total)+' rekrutteringsforsøg':'rekrutteringsforsøg')+annual(d.open,prev?.open)),
+      kpi('Andel ubesatte',pct(d.rate),'af alle forsøg, afrundet af STAR'+annual(d.rate,prev?.rate,' procentpoint'))];
   }
   function explorer(o,j,e,geo,g){
     const p=o.latestPeriod, prev=lastYear(p);
@@ -231,7 +221,7 @@
     options('area',[DK,...regions,...municipalities]);
     $('kort').hidden=false;
     say('mapIntro',mp(p)+' · Vælg et område eller klik på en kommune. Søg efter en bestemt stilling for at se, hvor den er slået op.');
-    html('mapSource','Kilde: Jobindsats.dk, Jobnet. '+(e?'Pr. 1.000 beskæftigede er beregnet med alle beskæftigede efter arbejdssted, november '+e.year+' (<a href="https://www.statistikbanken.dk/RAS501">RAS501</a>). ':'')+'Grå betyder, at tallet mangler eller er skjult. Arbejdsstedet kan være registreret på virksomhedens adresse. <a href="https://github.com/magnuslarsen/geoJSON-Danish-municipalities">Kortgrundlag</a> fra Geodatastyrelsen og Danske Kommuner. Bornholm er flyttet på kortet.');
+    html('mapSource','Kilde: Jobindsats.dk, nyopslåede stillinger på Jobnet (y25i07). '+(e?'Pr. 1.000 beskæftigede er beregnet med Danmarks Statistiks tal for alle beskæftigede efter arbejdssted i november '+e.year+' (<a href="https://www.statistikbanken.dk/RAS501">RAS501</a>). ':'')+'Grå betyder, at tallet mangler eller er skjult. Arbejdsstedet kan være registreret på virksomhedens adresse. <a href="https://github.com/magnuslarsen/geoJSON-Danish-municipalities">Kortgrundlag</a> fra Geodatastyrelsen og Danske Kommuner. Bornholm er flyttet på kortet.');
     if(!e)$('metric').querySelector('[value=density]').disabled=true;
     const paths=new Map(),map=$('map');
     let role=null,zoom=1,x=0,y=0,drag=null,moved=false;
@@ -301,6 +291,7 @@
     $('area').onchange=$('metric').onchange=()=>render();
     function render(){
       const a=$('area').value,k=$('metric').value,delta=['diff','percent'].includes(k);
+      say('mapOrigin',k==='density'?'Jobindsats.dk · Jobnet og Danmarks Statistik · RAS501':'Jobindsats.dk · Jobnet');
       function metric(b){
         const n=value(b,p),old=value(b,prev);
         if(n==null)return null;
@@ -386,39 +377,55 @@
     if(!window.Chart)warn('Tidsserierne kunne ikke vises. Prøv at genindlæse siden.');
     if(!status)warn('Kildernes opdateringsstatus er ikke tilgængelig.');
     else{
-      say('updated','Jobindsats kontrolleret '+new Date(status.checkedAt).toLocaleDateString('da-DK',{dateStyle:'long'}));
+      say('updated','Jobnet og rekruttering kontrolleret '+new Date(status.checkedAt).toLocaleDateString('da-DK',{dateStyle:'long'}));
       const names={survey:'Rekruttering',overview:'Jobnet',employment:'Beskæftigelse',goals:'Jobmål',occupations:'Stillinger'};
       for(const [k,d] of Object.entries({survey,overview:o,employment:e,goals:g,occupations:j})){
         const info=status.sourceStatus[k];
         if(!d||info?.state!=='ok'||d.latestPeriod!==info.latestPeriod)warn(names[k]+': Opdateringen er ufuldstændig.');
       }
     }
-    const cards=[];
+    
     const history={};
     main?.vacancies?.labels.forEach((p,i)=>history[p]=main.vacancies.values[i]);
     Object.assign(history,o?.areas[DK]);
     const dates=Object.keys(history).sort(),p=dates.at(-1);
     if(p){
-      cards.push(kpi('Nyopslåede stillinger',fmt(history[p]),mp(p)+' · Jobnet'+annual(history[p],history[lastYear(p)])));
+      html('jobCount',kpi('Nyopslåede stillinger',fmt(history[p]),mp(p)+annual(history[p],history[lastYear(p)])));
       line('vacancies',dates,[{label:'Nyopslåede stillinger',data:dates.map(d=>history[d]),borderColor:C.s1,backgroundColor:C.s1,pointRadius:0}]);
     }
-    cards.push(...recruitmentPanel(survey,main?.failedRecruitment));
+    $('jobnetSummary').hidden=$('jobhistorik').hidden=!p;
+    const recruitmentCards=recruitmentPanel(survey,main?.failedRecruitment);
+    $('surveySummary').hidden=!recruitmentCards.length;
+    html('kpis',recruitmentCards.join(''));
     if(dst){
       const a=dst.allVacancies,i=a.labels.length-1,year=a.labels.indexOf(lastYear(a.labels[i]));
-      cards.push(kpi('Ledige stillinger i alt',fmt(a.count[i]),qp(a.labels[i])+' · alle sektorer'+annual(a.count[i],a.count[year])));
-      cards.push(kpi('Heraf i private virksomheder',fmt(a.privateCount[i]),qp(a.labels[i])+' · '+pct(a.privateRate[i])+' ledige'+annual(a.privateCount[i],a.privateCount[year])));
-      sectorVacancies('allVacancies',a);
+      const publicCounts=a.count.map((v,k)=>diff(v,a.privateCount[k]));
+      const total=a.count[i],priv=a.privateCount[i],pub=publicCounts[i];
+      const distribution=v=>v==null||!total?'Andel ikke oplyst':pct(100*v/total)+' af de ledige stillinger';
+      say('dstPeriod',qp(a.labels[i])+' · Kvartalstal uden sæsonkorrektion');
+      if(dst.meta?.tableUpdated)say('dstUpdated','Statistikbanken opdateret '+new Date(dst.meta.tableUpdated).toLocaleDateString('da-DK',{dateStyle:'long'}));
+      html('dstCounts',[
+        kpi('Ledige stillinger i alt',fmt(total),'Alle sektorer'+annual(total,a.count[year])),
+        kpi('Heraf i den private sektor',fmt(priv),distribution(priv)+annual(priv,a.privateCount[year])),
+        kpi('Heraf i den offentlige sektor',fmt(pub),distribution(pub)+annual(pub,publicCounts[year]))
+      ].join(''));
+      if(a.privateRate?.[i]!=null && total && priv!=null){
+        html('rateNote','<strong>Hvad betyder procenterne?</strong> Den private sektor stod for '+pct(100*priv/total)+' af alle ledige stillinger. Ser man på samtlige stillinger i den private sektor, både besatte og ledige, var <strong>'+pct(a.privateRate[i])+'</strong> ledige.');
+      }
+      sectorVacancies('allVacancies',a,publicCounts);
       say('branchPeriod',qp(dst.privateVacancies.latestPeriod)+' · Antal og andel ledige stillinger i branchen');
       bars('branches',dst.privateVacancies.branches.filter(b=>b.count!=null).map(b=>({label:b.code==='JK'&&b.name==='og medier'?'Branchegruppe J og K':b.name,v:b.count,display:fmt(b.count)+' · '+pct(b.rate)})));
     }else{
-      $('industry').hidden=$('sectors').hidden=true;warn('Statistikbankens kvartalstal kunne ikke hentes.');
+      $('dstSummary').hidden=$('branche').hidden=true;warn('Statistikbankens kvartalstal kunne ikke hentes.');
     }
     const u=main?.unemployment;
     if(u?.labels?.length){
       const m=u.labels.at(-1);
-      cards.push(kpi('Bruttoledige',fmt(u.total.at(-1)),mp(m)+' · fuldtidspersoner'+annual(u.total.at(-1),u.total[u.labels.indexOf(lastYear(m))])));
+      $('people').hidden=false;
+      const n=u.total.at(-1),delta=diff(n,u.total[u.labels.indexOf(lastYear(m))]);
+      html('people','<strong>Ledighed i '+mp(m)+'</strong> · '+fmt(n)+' bruttoledige'+(delta==null?'':' ('+sign(delta)+fmt(delta)+' på et år)')+'. Jobindsats omregner de ledige timer til fuldtidspersoner og korrigerer for sæsonudsving. <a href="https://jobindsats.dk/information/om-malinger/om-arbejdsmarked/om-status-pa-arbejdsmarkedet/ledighed-saesonkorrigeret-antal-fuldtidsledige/">Om målingen af ledighed</a>');
     }else warn('Bruttoledighed mangler.');
-    html('kpis',cards.join(''));
+    
     if(o)explorer(o,j?.latestPeriod===o.latestPeriod?j:null,e,geo,g);
     else warn('Kommunetallene kunne ikke hentes.');
     for(const a of document.querySelectorAll('nav a'))a.hidden=$(a.hash.slice(1)).hidden;
