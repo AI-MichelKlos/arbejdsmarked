@@ -502,10 +502,6 @@
       html('roleTip','<strong>Region '+esc(name)+'</strong><span>'+esc(choice.value)+'</span>'+
         '<div>Ubesatte forsøg <b>'+percent(local)+'</b></div><div>Hele landet <b>'+percent(dk)+'</b></div>'+
         '<div>Forskel <b>'+difference+'</b></div>');
-      // Place details opposite the region so the selected label stays visible on touchscreens.
-      const [,x,y]=regionShapes.find(s=>s[0]===name);
-      tip.classList.toggle('tipRight',x<405);
-      tip.classList.toggle('tipBottom',y<475);
     }
     function render(){
       for(const {name,g} of shapes){

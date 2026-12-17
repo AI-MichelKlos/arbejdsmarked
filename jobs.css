@@ -90,10 +90,8 @@ label{font-size:.86rem;color:var(--brown);font-weight:bold}input,select{font-wei
 #regionalRole{display:block;text-overflow:ellipsis}
 #regionalPeriod{margin:0}
 .mapHelp{margin:14px 0 18px;font-size:.95rem;color:var(--muted)}
-#roleStage{position:relative}
-#roleTip{position:absolute;top:10px;left:10px;z-index:1;pointer-events:none;color:white;background:var(--brown);border-radius:8px;padding:12px 14px;box-shadow:0 3px 14px #2b211b26;width:min(260px,calc(100% - 20px));font-size:.87rem;font-variant-numeric:tabular-nums}
-#roleTip.tipRight{left:auto;right:10px}
-#roleTip.tipBottom{top:auto;bottom:10px}
+#roleStage{position:relative;container-type:inline-size}
+#roleTip{position:absolute;top:20%;right:2%;z-index:1;pointer-events:none;color:white;background:var(--brown);border-radius:8px;padding:10px 12px;box-shadow:0 3px 14px #2b211b26;width:min(254px,43%);font-size:.84rem;line-height:1.35;font-variant-numeric:tabular-nums}
 #roleTip strong,#roleTip span{display:block}
 #roleTip strong{font:700 1.15rem var(--heading)}
 #roleTip span{color:var(--sand);margin:2px 0 8px;overflow-wrap:anywhere}
@@ -120,12 +118,18 @@ label{font-size:.86rem;color:var(--brown);font-weight:bold}input,select{font-wei
  #roleStory{font-size:.95rem}
  .roleHead label{width:100%}
 }
-@media(max-width:520px){
- #roleTip{font-size:.78rem;padding:8px 10px;width:min(219px,calc(100% - 12px));top:6px;left:6px}
- #roleTip.tipRight{right:6px}
- #roleTip.tipBottom{bottom:6px}
+@container (max-width:560px){
+ #roleTip{font-size:.8rem;padding:8px 10px}
  #roleTip strong{font-size:1rem}
  #roleTip span{margin-bottom:4px}
+}
+@container (max-width:470px){
+ #roleTip{position:static;width:100%;margin-top:8px;padding:12px 14px;font-size:.88rem;box-shadow:none}
+}
+@media(max-width:550px){
+ #regionalCard:has(#roleTip:not([hidden])) :is(#roleRegion,#roleTitle,#roleComparison){display:none}
+ #regionalCard:has(#roleTip:not([hidden])) #roleReading{padding:0;border:none}
+ #regionalCard:has(#roleTip:not([hidden])) #roleStory{margin-top:0}
  .roleKey{font-size:.75rem;gap:6px 10px}
  #roleComparison div+div{padding-left:12px}
  #roleComparison span{font-size:.84rem}
