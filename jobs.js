@@ -80,6 +80,8 @@
   }
 
   function line(id, labels, sets, zero = true) {
+    if(!window.Chart) return;
+    Chart.getChart(id)?.destroy();
     new Chart(document.getElementById(id), {
       type: 'line',
       data: { labels, datasets: sets },
@@ -96,20 +98,22 @@
       ticks: { callback: v => nf1.format(v) + ' %' }
     };
 
+    if(!window.Chart) return;
+    Chart.getChart(id)?.destroy();
     new Chart(document.getElementById(id), {
       type: 'bar',
       data: {
         labels,
         datasets: [
           {
-            label: 'Forgæves rekrutteringsforsøg',
+            label: 'Ubesatte rekrutteringsforsøg',
             data: attempts,
             backgroundColor: C.s1,
             yAxisID: 'y'
           },
           {
             type: 'line',
-            label: 'Forgæves rekrutteringsrate',
+            label: 'Andel ubesatte i pct.',
             data: rate,
             borderColor: C.s2,
             backgroundColor: C.s2,
@@ -130,6 +134,8 @@
       label: ctx => ctx.dataset.label + ': ' + nf0.format(ctx.parsed.y)
     };
 
+    if(!window.Chart) return;
+    Chart.getChart(id)?.destroy();
     new Chart(document.getElementById(id), {
       type: 'bar',
       data: {
@@ -153,246 +159,269 @@
     });
   }
 
-  function wrapLabel(text, maxChars = 27) {
-    const words = String(text || '').split(/\s+/);
-    const lines = [];
-    let line = '';
-    for (const word of words) {
-      const next = line ? line + ' ' + word : word;
-      if (line && next.length > maxChars) {
-        lines.push(line);
-        line = word;
-      } else {
-        line = next;
+  const $ = id => document.getElementById(id);
+  const esc = text => String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+  const html = (id, value) => $(id).innerHTML = value;
+  const say = (id, value) => $(id).textContent = value;
+  const fmt = n => n == null ? 'Ikke oplyst' : nf0.format(n);
+  const pct = n => n == null ? 'Ikke oplyst' : nf1.format(n)+' %';
+  const sign = n => n>0?'+':'';
+  const lastYear = p => String(Number(p.slice(0,4))-1)+p.slice(4);
+  const diff = (a,b) => a==null||b==null?null:a-b;
+  const change = (a,b) => b && a!=null ? (a/b-1)*100 : null;
+  const annual = (a,b,unit='') => b==null||a==null?'':'<b>'+sign(a-b)+(unit?nf1.format(a-b)+unit:fmt(a-b))+' på et år</b>';
+  const roleName = s => s.replace(/\s*\([\d.]+\)$/,'');
+  const norm = s => s.toLowerCase().replace(/ kommune$/,'').replaceAll('æ','ae').replaceAll('ø','oe').replaceAll('å','aa').replace(/[^a-z0-9]/g,'').replace('vesthimmerlands','vesthimmerland').replace('broenderslevdronninglund','broenderslev').replace(/^nordfyn$/,'nordfyns');
+  const DK='Hele landet';
+  const root='https://ai-michelklos.github.io/Dashboard/data/';
+  const alt='https://raw.githubusercontent.com/AI-MichelKlos/Dashboard/main/data/';
+  const notes=new Set();
+  function warn(msg){notes.add(msg);say('status',[...notes].join(' '))}
+  async function load(url){
+    try{
+      const res=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(25000)});
+      if(res.ok) return await res.json();
+    }catch{}
+    return null;
+  }
+  function options(id,values){
+    $(id).replaceChildren(...values.map(v=>new Option(v==='I alt'?'Alle a-kasser':v,v)));
+  }
+  function track(v,max,color=''){
+    return '<span class="track"><i style="width:'+Math.min(100,100*Math.abs(v)/(max||1))+'%;'+(color?'background:'+color:'')+'"></i></span>';
+  }
+  function bars(id,rows,action){
+    const max=Math.max(1,...rows.map(x=>Math.abs(x.v)));
+    html(id,rows.map(({label,v,display},i)=>{
+      const tag=action?'button':'div';
+      return '<'+tag+' class="row"><span class="values"><span>'+esc(label)+'</span><b>'+esc(display??fmt(v))+'</b></span>'+track(v,max)+'</'+tag+'>';
+    }).join('')||'<p class="desc">Der er ingen offentliggjorte tal at vise for dette valg.</p>');
+    if(action) [...$(id).children].forEach((el,i)=>el.onclick=()=>rows[i]&&action(rows[i]));
+  }
+  function recruitmentPanel(survey,old){
+    const period=survey?.latestPeriod||old?.topPeriod;
+    if(!period){$('rekruttering').hidden=true;warn('Rekrutteringstal mangler.');return []}
+    const series={};
+    old?.labels.forEach((p,i)=>series[p]={open:old.attempts[i],rate:old.rate[i]});
+    Object.assign(series,survey?.series);
+    const dates=Object.keys(series).sort().filter(p=>p<=period);
+    const d=series[period],prev=series[lastYear(period)];
+    const month=(n)=>new Date(+period.slice(0,4),+period.slice(-2)-1-n,1).toLocaleDateString('da-DK',{month:'long',year:'numeric'});
+    say('surveyPeriod','Udgivet i '+month(0)+'. Undersøgelsen bygger på stillingsopslag fra '+month(9)+' til '+month(4)+'. Et forsøg er ubesat, når arbejdsgiveren ikke har ansat nogen.');
+    say('topPeriod','Hele landet · '+mp(period)+' · antal efter stilling');
+    bars('occupations',(survey?.top||old.topOccupations).slice(0,15).map(r=>({label:r.name,v:r.value})));
+    if(survey){
+      $('outcomes').hidden=$('qualifications').hidden=false;
+      const groups=[['Ansat med de ønskede kvalifikationer',d.total-d.open-d.other,C.s2],['Ansat uden alle ønskede kvalifikationer',d.other,C.s3],['Ingen ansat',d.open,C.s1]];
+      html('stack',groups.map(([l,v,c])=>'<div style="background:'+c+';width:'+100*v/d.total+'%" title="'+l+' · '+fmt(v)+'"></div>').join(''));
+      html('breakdown',groups.map(([l,v,c])=>'<div style="--color:'+c+'"><small>'+l+'</small><strong>'+fmt(v)+' · '+pct(100*v/d.total)+'</strong></div>').join(''));
+      say('skillNote','Ud af '+fmt(d.other)+' ansættelser, hvor den ansatte manglede en eller flere ønskede kvalifikationer. Hele landet · '+mp(period)+'.');
+      bars('skills',Object.entries(survey.skills).map(([k,v])=>({label:k[0].toUpperCase()+k.slice(1),v})).sort((a,b)=>b.v-a.v));
+    }else warn('Viser senest gemte tal for rekruttering. Fordelingen og kvalifikationerne kunne ikke hentes.');
+    recruitment('recruitment',dates,dates.map(p=>series[p].open),dates.map(p=>series[p].rate));
+    return [kpi('Ubesatte rekrutteringsforsøg',fmt(d.open),'Udgivet '+mp(period)+annual(d.open,prev?.open)),
+      kpi('Andel ubesatte',pct(d.rate),'Udgivet '+mp(period)+' · afrundet af STAR'+annual(d.rate,prev?.rate,' procentpoint'))];
+  }
+  function explorer(o,j,e,geo,g){
+    const p=o.latestPeriod, prev=lastYear(p);
+    const areas=Object.keys(o.areas).sort((a,b)=>a.localeCompare(b,'da'));
+    const municipalities=areas.filter(a=>a!==DK&&!a.startsWith('Region '));
+    const regions=areas.filter(a=>a.startsWith('Region '));
+    const lookup=new Map(municipalities.map(a=>[norm(a),a]));
+    options('area',[DK,...regions,...municipalities]);
+    $('kort').hidden=false;
+    say('mapIntro',mp(p)+' · Vælg et område eller klik på en kommune. Søg efter en bestemt stilling for at se, hvor den er slået op.');
+    html('mapSource','Kilde: Jobindsats.dk, Jobnet. '+(e?'Pr. 1.000 beskæftigede er beregnet med alle beskæftigede efter arbejdssted, november '+e.year+' (<a href="https://www.statistikbanken.dk/RAS501">RAS501</a>). ':'')+'Grå betyder, at tallet mangler eller er skjult. Arbejdsstedet kan være registreret på virksomhedens adresse. <a href="https://github.com/magnuslarsen/geoJSON-Danish-municipalities">Kortgrundlag</a> fra Geodatastyrelsen og Danske Kommuner. Bornholm er flyttet på kortet.');
+    if(!e)$('metric').querySelector('[value=density]').disabled=true;
+    const paths=new Map(),map=$('map');
+    let role=null,zoom=1,x=0,y=0,drag=null,moved=false;
+    function frame(){
+      x=Math.max(0,Math.min(x,810-810/zoom));y=Math.max(0,Math.min(y,950-950/zoom));
+      map.setAttribute('viewBox',[x,y,810/zoom,950/zoom].join(' '));
+      map.classList.toggle('magnified',zoom>1);
+      $('minus').disabled=zoom<=1;$('plus').disabled=zoom>=8;
+    }
+    function magnify(step){
+      const old=zoom;zoom=Math.max(1,Math.min(8,zoom*step));
+      x+=405*(1/old-1/zoom);y+=475*(1/old-1/zoom);frame();
+    }
+    $('plus').onclick=()=>magnify(2);$('minus').onclick=()=>magnify(.5);frame();
+    map.onpointerdown=ev=>{moved=false;if(zoom>1){drag=[ev.clientX,ev.clientY,x,y];ev.target.setPointerCapture(ev.pointerId)}};
+    map.onpointermove=ev=>{
+      if(!drag)return;
+      const scale=map.getScreenCTM().a,dx=ev.clientX-drag[0],dy=ev.clientY-drag[1];
+      if(Math.hypot(dx,dy)>4)moved=true;
+      x=drag[2]-dx/scale;y=drag[3]-dy/scale;frame();
+    };
+    map.onpointerup=map.onpointercancel=()=>{drag=null;$('tip').hidden=true};
+    const selectArea=a=>{$('area').value=a;render()};
+    for(const [label,d] of Object.entries(geo||{})){
+      const a=lookup.get(norm(label));if(!a)continue;
+      const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+      path.setAttribute('d',d);map.append(path);paths.set(a,path);
+      path.onclick=()=>{if(!moved)selectArea(a)};
+      path.onpointermove=ev=>{
+        if(drag||ev.pointerType==='touch')return;
+        const t=$('tip'),box=map.getBoundingClientRect();
+        t.hidden=false;t.textContent=path.getAttribute('aria-label');
+        t.style.left=Math.max(0,Math.min(box.width-t.offsetWidth,ev.clientX-box.left+10))+'px';
+        t.style.top=Math.max(0,ev.clientY-box.top-t.offsetHeight-10)+'px';
+      };
+      path.onpointerleave=()=>{$('tip').hidden=true};
+    }
+    if(paths.size!==98){warn('Kortet kunne ikke vises fuldt ud. Vælg område i listen.');map.parentElement.hidden=true}
+    function value(a,m){
+      return role==null?o.areas[a]?.[m]:j.areas[a]?.[j.periods.indexOf(m)]?.[role];
+    }
+    function choose(i,jump=false){
+      role=i;$('search').value=i==null?'':roleName(j.names[i]);$('matches').hidden=true;render();
+      if(jump)$('kort').scrollIntoView();
+    }
+    const search=$('search'),matches=$('matches');
+    if(j){
+      search.oninput=()=>{
+        const q=norm(search.value);
+        if(!q){choose(null);return}
+        const found=j.names.map((n,i)=>({n,i,s:norm(roleName(n))})).filter(r=>r.s.includes(q))
+          .sort((a,b)=>Number(b.s===q)-Number(a.s===q)||a.s.indexOf(q)-b.s.indexOf(q)||a.s.localeCompare(b.s,'da')).slice(0,30);
+        html('matches',found.map(r=>'<button type="button" data-i="'+r.i+'">'+esc(r.n)+'</button>').join('')||'<p>Ingen stillinger fundet</p>');
+        matches.hidden=false;
+      };
+      matches.onclick=ev=>{if(ev.target.dataset.i)choose(+ev.target.dataset.i)};
+      search.onkeydown=ev=>{
+        if(ev.key==='Enter'&&!matches.hidden)matches.querySelector('button')?.click();
+        if(ev.key==='ArrowDown'&&!matches.hidden){ev.preventDefault();matches.querySelector('button')?.focus()}
+        if(ev.key==='Escape')choose(role);
+      };
+      function close(){if(!matches.hidden)choose(role)}
+      document.addEventListener('click',ev=>{if(!ev.target.closest('.search'))close()});
+      search.closest('.search').addEventListener('focusout',ev=>{if(!ev.currentTarget.contains(ev.relatedTarget)&&ev.relatedTarget)close()});
+    }else search.disabled=true;
+    $('reset').onclick=()=>{zoom=1;frame();$('area').value=DK;$('metric').value='count';choose(null)};
+    $('area').onchange=$('metric').onchange=()=>render();
+    function render(){
+      const a=$('area').value,k=$('metric').value,delta=['diff','percent'].includes(k);
+      function metric(b){
+        const n=value(b,p),old=value(b,prev);
+        if(n==null)return null;
+        if(k==='density')return e?.values[norm(b)]?1000*n/e.values[norm(b)]:null;
+        if(k==='percent')return change(n,old);
+        return k==='diff'?diff(n,old):n;
+      }
+      const show=v=>v==null?'Ikke oplyst':(delta?sign(v):'')+(k==='percent'?pct(v):k==='density'?nf1.format(v):fmt(v));
+      const ranking=municipalities.map(label=>({label,v:metric(label),display:show(metric(label))})).filter(b=>b.v!=null).sort((u,v)=>v.v-u.v);
+      const palette=delta?['#146298','#8fbad1','#e1dcd5','#d8a277','#974921']:['#f0dfc9','#e4bc93','#cb8e5e','#a86133','#69341e'];
+      const positive=ranking.map(b=>b.v).sort((a,b)=>a-b);
+      const cuts=delta?(k==='diff'?[-50,0,1,51]:[-20,0,.000001,20]):[.2,.4,.6,.8].map(q=>positive[Math.floor(positive.length*q)]??0);
+      const index=v=>cuts.filter(c=>v>=c).length;
+      const bins=palette.map(()=>[]);
+      for(const [b,path] of paths){
+        const v=metric(b),i=index(v);
+        if(v!=null)bins[i].push(v);
+        path.setAttribute('fill',v==null?'#d3d5d6':palette[i]);
+        path.setAttribute('aria-label',b+' · '+show(v));
+        path.classList.toggle('active',b===a);
+        if(b===a)map.append(path);
+      }
+      html('scale',bins.map((vs,i)=>vs.length?'<span style="--color:'+palette[i]+'">'+show(Math.min(...vs))+(Math.max(...vs)>Math.min(...vs)?' til '+show(Math.max(...vs)):'')+'</span>':'').join('')+'<span style="--color:#d3d5d6">Ikke oplyst</span>');
+      const v=value(a,p),before=value(a,prev),d=diff(v,before),r=change(v,before);
+      html('focus','<h3>'+esc(a)+' · '+esc(role==null?'Alle stillinger':roleName(j.names[role]))+'</h3><strong>'+show(metric(a))+'</strong><p>'+esc($('metric').selectedOptions[0].text)+' · '+mp(p)+'</p><p>'+(k==='count'?'':fmt(v)+' nye stillinger. ')+(d==null?'Årsændringen kan ikke beregnes.':sign(d)+fmt(d)+' på et år'+(r==null?'':' ('+sign(r)+pct(r)+')'))+'</p>');
+      const dates=role==null?o.periods:j.periods;
+      const series=(area,color)=>({label:area,data:dates.map(m=>value(area,m)??null),borderColor:color,backgroundColor:color,pointRadius:2,spanGaps:false});
+      const sets=[series(a,C.s1)];
+      if(a!==DK){
+        const national=series(DK,C.s2);national.yAxisID='y1';sets.push(national);
+      }
+      if(window.Chart){
+        Chart.getChart('trend')?.destroy();
+        const opts=baseOpts();opts.animation=false;opts.scales.x.ticks.maxTicksLimit=5;
+        if(a!==DK)opts.scales.y1={position:'right',beginAtZero:true,grid:{display:false},ticks:{color:C.s2}};
+        new Chart($('trend'),{type:'line',data:{labels:dates,datasets:sets},options:opts});
+      }
+      say('compNote','Antal nye stillinger pr. måned.'+(a!==DK?' '+a+' på venstre akse og hele landet på højre.':'')+(role!=null?' Huller angiver manglende eller skjulte tal.':''));
+      say('leaders',delta?'Største stigninger i kommunerne':'Kommuner med de højeste tal');
+      bars('places',ranking.filter(x=>!delta||x.v>0).slice(0,5),r=>selectArea(r.label));
+      if(!j)return;
+      $('fag').hidden=false;
+      say('rankTitle','Hvilke stillinger slår arbejdsgiverne op?');
+      say('rankPeriod',a+' · Alle stillinger i '+mp(p)+' sammenlignet med '+mp(prev)+'. Ændringer er vist i antal.');
+      const current=j.areas[a].at(-1),past=j.areas[a][0];
+      const list=Object.entries(current).map(([i,v])=>({i:+i,label:roleName(j.names[i]),v,d:diff(v,past[i])}));
+      const go=row=>choose(row.i,true);
+      bars('most',list.sort((l,r)=>r.v-l.v).slice(0,10),go);
+      for(const [id,factor] of [['up',1],['down',-1]]){
+        bars(id,list.filter(r=>r.d*factor>0).sort((l,r)=>factor*(r.d-l.d)).slice(0,10).map(r=>({...r,v:r.d,display:sign(r.d)+fmt(r.d)})),go);
       }
     }
-    if (line) lines.push(line);
-    return lines;
-  }
-
-  function niceStep(maxValue) {
-    if (!Number.isFinite(maxValue) || maxValue <= 0) return 1;
-    const rough = maxValue / 5;
-    const power = Math.pow(10, Math.floor(Math.log10(rough)));
-    const normalized = rough / power;
-    const nice = normalized <= 1 ? 1 : normalized <= 2 ? 2 : normalized <= 5 ? 5 : 10;
-    return nice * power;
-  }
-
-  function hbar(id, items) {
-    const values = items.map(x => Number(x.value) || 0);
-    const maxValue = Math.max(0, ...values);
-    const step = niceStep(maxValue);
-    const axisMax = Math.max(step, Math.ceil(maxValue / step) * step);
-
-    new Chart(document.getElementById(id), {
-      type: 'bar',
-      data: {
-        labels: items.map(x => x.name),
-        datasets: [{
-          label: 'Forgæves rekrutteringsforsøg',
-          data: values,
-          backgroundColor: C.s1,
-          borderWidth: 0,
-          borderRadius: 3
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        indexAxis: 'y',
-        interaction: { mode: 'nearest', axis: 'y', intersect: false },
-        layout: { padding: { left: 4, right: 18 } },
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            backgroundColor: C.tooltip,
-            padding: 11,
-            callbacks: {
-              title: ctx => ctx.length ? items[ctx[0].dataIndex]?.name || '' : '',
-              label: ctx => nf0.format(ctx.raw) + ' forgæves rekrutteringsforsøg'
-            }
-          }
-        },
-        scales: {
-          x: {
-            type: 'linear',
-            beginAtZero: true,
-            max: axisMax,
-            grid: { color: C.grid },
-            border: { display: false },
-            title: {
-              display: true,
-              text: 'Antal forgæves rekrutteringsforsøg',
-              color: C.tick,
-              font: { size: 12, weight: '600' }
-            },
-            ticks: {
-              stepSize: step,
-              precision: 0,
-              color: C.tick,
-              callback: value => nf0.format(value)
-            }
-          },
-          y: {
-            type: 'category',
-            grid: { display: false },
-            border: { display: false },
-            ticks: {
-              autoSkip: false,
-              color: C.tick,
-              padding: 8,
-              font: { size: 12 },
-              callback: function (value) {
-                return wrapLabel(this.getLabelForValue(value));
-              }
-            }
-          }
-        }
-      }
-    });
-  }
-
-  function vacancyBranchBars(id, items) {
-    const values = items.map(item => Number(item.count) || 0);
-    const maxValue = Math.max(0, ...values);
-    const step = niceStep(maxValue);
-    const axisMax = Math.max(step, Math.ceil(maxValue / step) * step);
-
-    new Chart(document.getElementById(id), {
-      type: 'bar',
-      data: {
-        labels: items.map(item => item.name),
-        datasets: [{
-          label: 'Ledige stillinger',
-          data: values,
-          backgroundColor: C.s1,
-          borderRadius: 3
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        indexAxis: 'y',
-        interaction: { mode: 'nearest', axis: 'y', intersect: false },
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            backgroundColor: C.tooltip,
-            padding: 11,
-            callbacks: {
-              title: ctx => ctx.length ? items[ctx[0].dataIndex]?.name || '' : '',
-              label: ctx => {
-                const item = items[ctx.dataIndex] || {};
-                const rate = item.rate == null ? '' : ' · ' + nf1.format(item.rate) + ' % af stillingerne';
-                return nf0.format(ctx.raw) + ' ledige stillinger' + rate;
-              }
-            }
-          }
-        },
-        scales: {
-          x: {
-            beginAtZero: true,
-            max: axisMax,
-            grid: { color: C.grid },
-            ticks: { stepSize: step, precision: 0, callback: value => nf0.format(value) }
-          },
-          y: {
-            grid: { display: false },
-            ticks: {
-              autoSkip: false,
-              padding: 8,
-              callback: function (value) {
-                return wrapLabel(this.getLabelForValue(value));
-              }
-            }
-          }
-        }
-      }
-    });
-  }
-
-  (async function () {
-    try {
-      const [response, statbankResponse] = await Promise.all([
-        fetch(
-          'https://ai-michelklos.github.io/Dashboard/data/dashboard-data.json?v=' + Date.now(),
-          { cache: 'no-store' }
-        ),
-        fetch('data/jobs-statbank.json?v=' + Date.now(), { cache: 'no-store' }).catch(() => null)
-      ]);
-      if (!response.ok) throw new Error(response.status);
-
-      const data = await response.json();
-      const statbank = statbankResponse?.ok ? await statbankResponse.json() : null;
-      const vacanciesData = data.vacancies || {};
-      const failed = data.failedRecruitment || {};
-      const unemployment = data.unemployment || {};
-      const allVacancies = statbank?.allVacancies || {};
-      const privateVacancies = statbank?.privateVacancies || {};
-
-      document.getElementById('updated').textContent = data.meta?.updateStatus?.checkedAt
-        ? 'Data kontrolleret ' + new Date(data.meta.updateStatus.checkedAt).toLocaleDateString('da-DK', { dateStyle: 'long' })
-        : '';
-
-      const vi = (vacanciesData.labels || []).length - 1;
-      const fi = (failed.labels || []).length - 1;
-      const ui = (unemployment.labels || []).length - 1;
-      const vacancies = vi >= 0 ? vacanciesData.values?.[vi] : null;
-      const attempts = fi >= 0 ? failed.attempts?.[fi] : null;
-      const rate = fi >= 0 ? failed.rate?.[fi] : null;
-      const unemp = ui >= 0 ? unemployment.total?.[ui] : null;
-      const li = (allVacancies.labels || []).length - 1;
-      const totalVacancies = li >= 0 ? allVacancies.count?.[li] : null;
-      const privateVacancyCount = li >= 0 ? allVacancies.privateCount?.[li] : null;
-      const privateVacancyRate = li >= 0 ? allVacancies.privateRate?.[li] : null;
-      const vacancyPeriod = li >= 0 ? qp(allVacancies.labels[li]) : '';
-
-      document.getElementById('kpis').innerHTML =
-        kpi('Nyopslåede stillinger', vacancies == null ? 'Ikke tilgængelig' : nf0.format(vacancies), vi >= 0 ? mp(vacanciesData.labels[vi]) : '') +
-        kpi('Ledige stillinger i alt', totalVacancies == null ? 'Ikke tilgængelig' : nf0.format(totalVacancies), vacancyPeriod + (vacancyPeriod ? ' · alle sektorer' : '')) +
-        kpi('Heraf i private virksomheder', privateVacancyCount == null ? 'Ikke tilgængelig' : nf0.format(privateVacancyCount), vacancyPeriod + (privateVacancyRate == null ? '' : ' · ' + nf1.format(privateVacancyRate) + ' %')) +
-        kpi('Forgæves rekrutteringsforsøg', attempts == null ? 'Ikke tilgængelig' : nf0.format(attempts), fi >= 0 ? mp(failed.labels[fi]) : '') +
-        kpi('Forgæves rekrutteringsrate', rate == null ? 'Ikke tilgængelig' : nf1.format(rate) + ' %', fi >= 0 ? mp(failed.labels[fi]) : '') +
-        kpi('Bruttoledige', unemp == null ? 'Ikke tilgængelig' : nf0.format(unemp), ui >= 0 ? mp(unemployment.labels[ui]) : '');
-
-      line('vacancies', vacanciesData.labels || [], [{
-        label: 'Nyopslåede stillinger',
-        data: vacanciesData.values || [],
-        borderColor: C.s1,
-        backgroundColor: C.s1,
-        pointRadius: 0
-      }], true);
-
-      if (statbank) {
-        sectorVacancies('allVacancies', allVacancies);
-        vacancyBranchBars('vacancyBranches', privateVacancies.branches || []);
-        document.getElementById('branchPeriod').textContent = qp(privateVacancies.latestPeriod);
-      } else {
-        const el = document.getElementById('status');
-        el.style.display = 'block';
-        el.textContent = 'Tallene for ledige stillinger fra Statistikbanken kunne ikke indlæses.';
-      }
-
-      recruitment('recruitment', failed.labels || [], failed.attempts || [], failed.rate || []);
-      hbar('occupations', failed.topOccupations || []);
-
-      const sourceStatus = data.meta?.sourceStatus?.failedRecruitment;
-      if (sourceStatus?.latestPeriod) {
-        document.getElementById('surveyPeriod').textContent = mp(sourceStatus.latestPeriod);
-      }
-      document.getElementById('topPeriod').textContent = mp(failed.topPeriod || sourceStatus?.latestPeriod);
-
-      if (data.meta?.updateStatus?.state !== 'ok') {
-        const el = document.getElementById('status');
-        el.style.display = 'block';
-        el.textContent = 'Hoveddashboardets seneste dataopdatering er ikke fuldt gennemført.';
-      }
-    } catch (error) {
-      const el = document.getElementById('status');
-      el.style.display = 'block';
-      el.textContent = 'Data kunne ikke indlæses fra hoveddashboardet.';
-      console.error(error);
+    render();
+    if(!g||!j)return;
+    const m=g.latestPeriod,idx=j.periods.indexOf(m);
+    if(idx<0){warn('Der mangler en fælles periode for jobmål og stillinger.');return}
+    $('maal').hidden=false;
+    options('fund',['I alt',...Object.keys(g.funds).filter(f=>f!=='I alt').sort((a,b)=>a.localeCompare(b,'da'))]);
+    function comparison(){
+      const f=g.funds[$('fund').value],order=$('order').value;
+      say('matchTitle',$('fund').selectedOptions[0].text+' · Hele landet · '+mp(m));
+      const share=(n,total)=>n==null||!total?null:n*100/total;
+      const list=j.names.map((n,i)=>({i,label:roleName(n),target:share(f.roles[n],f.total),demand:share(j.areas[DK][idx][i],o.areas[DK][m])}))
+        .filter(row=>row[order]!=null).sort((a,b)=>b[order]-a[order]).slice(0,10);
+      const max=Math.max(...list.flatMap(r=>[r.target,r.demand]));
+      const pair=n=>'<span class="pair">'+track(n,max)+'<span>'+(n==null?'Skjult':n>0&&n<.05?'&lt; 0,1 %':pct(n))+'</span></span>';
+      html('compare',list.map((r,i)=>'<button class="row">'+(i+1)+'. '+esc(r.label)+pair(r.target)+pair(r.demand)+'</button>').join(''));
+      [...$('compare').children].forEach((el,i)=>el.onclick=()=>{$('area').value=DK;$('metric').value='count';choose(list[i].i,true)});
     }
-  })();
+    $('fund').onchange=$('order').onchange=comparison;comparison();
+  }
+  async function start(){
+    const at=Date.now();
+    const [main,dst,status,geo]=await Promise.all([load(root+'dashboard-data.json?v='+at),load('data/jobs-statbank.json?v='+at),load(alt+'jobs/status.json?v='+at).then(s=>s||load(root+'jobs/status.json?v='+at)),load('data/jobs-map.json')]);
+    const file=async name=>{
+      const path='jobs/'+name+'.json?v='+(status?.checkedAt||at);
+      let d=await load(root+path);
+      if(!d||d.latestPeriod!==status?.sourceStatus[name]?.latestPeriod)d=await load(alt+path)||d;
+      return d;
+    };
+    const [survey,o,e,j,g]=await Promise.all(['survey','overview','employment','occupations','goals'].map(file));
+    say('status','');
+    if(!window.Chart)warn('Tidsserierne kunne ikke vises. Prøv at genindlæse siden.');
+    if(!status)warn('Kildernes opdateringsstatus er ikke tilgængelig.');
+    else{
+      say('updated','Jobindsats kontrolleret '+new Date(status.checkedAt).toLocaleDateString('da-DK',{dateStyle:'long'}));
+      const names={survey:'Rekruttering',overview:'Jobnet',employment:'Beskæftigelse',goals:'Jobmål',occupations:'Stillinger'};
+      for(const [k,d] of Object.entries({survey,overview:o,employment:e,goals:g,occupations:j})){
+        const info=status.sourceStatus[k];
+        if(!d||info?.state!=='ok'||d.latestPeriod!==info.latestPeriod)warn(names[k]+': Opdateringen er ufuldstændig.');
+      }
+    }
+    const cards=[];
+    const history={};
+    main?.vacancies?.labels.forEach((p,i)=>history[p]=main.vacancies.values[i]);
+    Object.assign(history,o?.areas[DK]);
+    const dates=Object.keys(history).sort(),p=dates.at(-1);
+    if(p){
+      cards.push(kpi('Nyopslåede stillinger',fmt(history[p]),mp(p)+' · Jobnet'+annual(history[p],history[lastYear(p)])));
+      line('vacancies',dates,[{label:'Nyopslåede stillinger',data:dates.map(d=>history[d]),borderColor:C.s1,backgroundColor:C.s1,pointRadius:0}]);
+    }
+    cards.push(...recruitmentPanel(survey,main?.failedRecruitment));
+    if(dst){
+      const a=dst.allVacancies,i=a.labels.length-1,year=a.labels.indexOf(lastYear(a.labels[i]));
+      cards.push(kpi('Ledige stillinger i alt',fmt(a.count[i]),qp(a.labels[i])+' · alle sektorer'+annual(a.count[i],a.count[year])));
+      cards.push(kpi('Heraf i private virksomheder',fmt(a.privateCount[i]),qp(a.labels[i])+' · '+pct(a.privateRate[i])+' ledige'+annual(a.privateCount[i],a.privateCount[year])));
+      sectorVacancies('allVacancies',a);
+      say('branchPeriod',qp(dst.privateVacancies.latestPeriod)+' · Antal og andel ledige stillinger i branchen');
+      bars('branches',dst.privateVacancies.branches.filter(b=>b.count!=null).map(b=>({label:b.code==='JK'&&b.name==='og medier'?'Branchegruppe J og K':b.name,v:b.count,display:fmt(b.count)+' · '+pct(b.rate)})));
+    }else{
+      $('industry').hidden=$('sectors').hidden=true;warn('Statistikbankens kvartalstal kunne ikke hentes.');
+    }
+    const u=main?.unemployment;
+    if(u?.labels?.length){
+      const m=u.labels.at(-1);
+      cards.push(kpi('Bruttoledige',fmt(u.total.at(-1)),mp(m)+' · fuldtidspersoner'+annual(u.total.at(-1),u.total[u.labels.indexOf(lastYear(m))])));
+    }else warn('Bruttoledighed mangler.');
+    html('kpis',cards.join(''));
+    if(o)explorer(o,j?.latestPeriod===o.latestPeriod?j:null,e,geo,g);
+    else warn('Kommunetallene kunne ikke hentes.');
+    for(const a of document.querySelectorAll('nav a'))a.hidden=$(a.hash.slice(1)).hidden;
+  }
+  start().catch(error=>{console.error(error);warn('En del af visningen kunne ikke indlæses. Prøv at genindlæse siden.')});
 })();

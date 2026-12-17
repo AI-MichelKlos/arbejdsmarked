@@ -1,1 +1,72 @@
-<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Hvor er jobbene? Jobopslag og rekrutteringsudfordringer på det danske arbejdsmarked."><title>Hvor er jobbene?</title><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caladea:wght@400;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="jobs.css"></head><body><header class="hero"><div class="wrap"><div class="eyebrow">Efterspørgsel efter arbejdskraft</div><h1>Hvor er jobbene?</h1><div class="byline">Udarbejdet af Michel Klos</div><p class="lead">Et samlet blik på virksomhedernes efterspørgsel efter arbejdskraft: nye jobopslag, forgæves rekrutteringer og de stillinger, hvor virksomhederne har sværest ved at finde medarbejdere.</p><div id="updated" class="updated">Indlæser data...</div><a class="back" href="https://ai-michelklos.github.io/arbejdsmarked/">Tilbage til Arbejdsmarkedet i tal</a></div></header><main><div class="wrap"><div id="status" class="status"></div><div id="kpis" class="kpis"></div><section><h2>1. Efterspørgslen over tid</h2><p class="intro">Jobnet viser den løbende rekrutteringsaktivitet, mens Danmarks Statistiks kvartalstal opgør ledige stillinger i hele økonomien og i private virksomheder.</p><div class="grid"><article class="card wide"><h3>Nyopslåede stillinger på Jobnet</h3><div class="chart"><canvas id="vacancies"></canvas></div><p class="source">Kilde: Jobindsats.dk / STAR, tabel y25i07.</p></article><article class="card wide"><h3>Ledige stillinger i alle sektorer og private virksomheder</h3><p class="desc">Kvartalstal for hele landet. Den samlede sektoropgørelse findes fra 2026.</p><div class="chart"><canvas id="allVacancies"></canvas></div><p class="source">Kilde: Danmarks Statistik, <a href="https://www.statistikbanken.dk/LSK12">Statistikbanken LSK12</a>.</p></article><article class="card wide"><h3>Ledige stillinger efter branche</h3><p class="desc">Seneste kvartal: <span id="branchPeriod">-</span>. Søjlerne viser antal; andelen af stillinger fremgår ved markøren.</p><div class="chart tall"><canvas id="vacancyBranches"></canvas></div><p class="source">Kilde: Danmarks Statistik, <a href="https://www.statistikbanken.dk/LSK11">Statistikbanken LSK11</a>.</p></article></div></section><section><h2>2. Hvor er det svært at rekruttere?</h2><p class="intro">STARs rekrutteringssurvey måler virksomhedernes forgæves rekrutteringsforsøg. Rekrutteringsraten viser andelen af rekrutteringsforsøg, hvor virksomheden ikke fik den ønskede medarbejderprofil.</p><div class="grid"><article class="card wide"><h3>Forgæves rekrutteringsforsøg og rekrutteringsrate</h3><p class="desc">Seneste surveyperiode: <span id="surveyPeriod">-</span>.</p><div class="chart"><canvas id="recruitment"></canvas></div><p class="source">Kilde: Jobindsats.dk og STAR, virksomhedernes forgæves rekrutteringer, tabel y25i14.</p></article><article class="card wide"><h3>Stillinger med flest forgæves rekrutteringsforsøg</h3><p class="desc">Seneste surveyperiode: <span id="topPeriod">-</span>.</p><div class="chart tall"><canvas id="occupations"></canvas></div><p class="source">Kilde: Jobindsats.dk og STAR, virksomhedernes forgæves rekrutteringer.</p></article></div></section><div class="note"><strong>Sådan skal tallene læses:</strong> Jobopslag, ledige stillinger og forgæves rekrutteringer måler forskellige dele af efterspørgslen og bør ikke divideres direkte med hinanden. Jobopslag er løbende Jobnet-data, ledige stillinger er Danmarks Statistiks kvartalsopgørelse, og rekrutteringsmålingen bygger på STARs survey. De aktive Statistikbank-tabeller LSK11 og LSK12 dækker den aktuelle opgørelse fra 2026. Bruttoledighed er vist som kontekst, ikke som et direkte mål for match på stillingsniveau.</div></div></main><footer>Grafik og databehandling: Michel Klos. Kontakt: <a href="mailto:michel@klos.dk">michel@klos.dk</a></footer><script src="jobs.js"></script></body></html>
+<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Hvor er jobbene? Jobopslag og rekrutteringsudfordringer på det danske arbejdsmarked."><title>Hvor er jobbene?</title><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caladea:wght@400;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="jobs.css?v=20261217b"></head>
+<body><header class="hero"><div class="wrap"><div class="eyebrow">Efterspørgsel efter arbejdskraft</div><h1>Hvor er jobbene?</h1><div class="byline">Udarbejdet af Michel Klos</div><p class="lead">Se, hvor virksomhederne søger medarbejdere, og hvilke stillinger der er svære at besætte. Sammenlign efterspørgslen med de lediges jobmål.</p>
+<nav><a href="#kort">Jobkort</a><a href="#fag">Stillinger</a><a href="#maal">Jobmål</a><a href="#rekruttering">Rekruttering</a><a href="#branche">Brancher</a></nav>
+</div></header>
+<main><div class="wrap">
+<div id="status" class="status" role="status">Henter de seneste tal …</div>
+<div class="between"><h2>Hele landet</h2><small id="updated"></small></div>
+<div id="kpis" class="kpis"></div>
+<section id="kort" hidden>
+<h2>Hvor søger virksomhederne medarbejdere?</h2>
+<p class="intro" id="mapIntro"></p>
+<div class="card">
+<div class="filters">
+<label>Område<select id="area"></select></label>
+<div class="search"><label>Stilling<input type="search" id="search" autocomplete="off" placeholder="Søg fx pædagog" aria-controls="matches"></label><div id="matches" hidden></div></div>
+<label>Tal på kortet<select id="metric"><option value="count">Nyopslåede stillinger</option><option value="density">Pr. 1.000 beskæftigede</option><option value="percent">Årsændring i procent</option><option value="diff">Årsændring i antal</option></select></label>
+<button id="reset">Nulstil</button>
+</div>
+<div class="maplayout">
+<div class="mapbox">
+<div class="zoom"><button id="plus" aria-label="Zoom ind">+</button><button id="minus" aria-label="Zoom ud">−</button></div>
+<svg id="map" viewBox="0 0 810 950" aria-label="Danmarkskort over nyopslåede stillinger. Du kan også vælge kommune i feltet Område."></svg>
+<div id="tip" hidden></div><div id="scale"></div>
+</div>
+<div class="profile">
+<div id="focus" aria-live="polite"></div>
+<div class="chart compact"><canvas id="trend"></canvas></div>
+<p class="desc" id="compNote"></p>
+<h3 id="leaders"></h3><div id="places"></div>
+</div></div>
+<p class="source" id="mapSource"></p>
+</div>
+</section>
+<section id="fag" hidden>
+<h2 id="rankTitle"></h2><p class="intro" id="rankPeriod"></p>
+<div class="third"><article class="card"><h3>Flest nye stillinger</h3><div id="most"></div></article>
+<article class="card"><h3>Størst fremgang</h3><div id="up"></div></article>
+<article class="card"><h3>Størst tilbagegang</h3><div id="down"></div></article></div>
+<p class="source">Kilde: Jobindsats.dk, Jobnet. Kun offentliggjorte antal indgår. Ændringer kræver tal i begge måneder. Klik på en stilling for at se den på kortet.</p>
+</section>
+<section id="maal" hidden>
+<h2>Hvilke job søger a-kassernes ledige medlemmer?</h2>
+<p class="intro">Sammenlign de job, dagpengemodtagerne har angivet i deres CV, med de stillinger, der bliver slået op på Jobnet i hele landet.</p>
+<article class="card">
+<div class="filters"><label>A-kasse<select id="fund"></select></label><label>Vis de ti største efter<select id="order"><option value="target">Jobmål</option><option value="demand">Nyopslåede stillinger</option></select></label></div>
+<h3 id="matchTitle"></h3><div id="key"><span>Andel af jobmål</span><span>Andel af nye stillinger</span></div>
+<div id="compare"></div>
+<p class="desc">Klik på en stilling for at se den geografiske fordeling. Hver ledig tæller én gang fordelt ligeligt på sine jobmål. Jobmålene opgøres i månedens sidste uge, mens stillingerne dækker hele måneden. Forskellen viser ikke i sig selv mangel på arbejdskraft.</p>
+<p class="source">Kilde: Jobindsats.dk, vægtede jobmål for dagpengemodtagere og nyopslåede stillinger på Jobnet. Begge andele er beregnet af de offentliggjorte landstotaler. Små tal kan være skjult.</p>
+</article></section>
+<section id="rekruttering">
+<h2>Hvor er det svært at rekruttere?</h2>
+<p id="surveyPeriod" class="intro"></p>
+<article class="card" id="outcomes" hidden><h3>Hvem fik virksomhederne ansat?</h3>
+<div id="stack"></div><div id="breakdown"></div>
+<p class="source">Kilde: STARs rekrutteringssurvey. Andelene her er beregnet ud fra de offentliggjorte antal og vist med én decimal.</p>
+</article>
+<div class="grid">
+<article class="card"><h3>Flest ubesatte rekrutteringsforsøg</h3><p class="desc" id="topPeriod"></p><div id="occupations"></div></article>
+<article id="qualifications" class="card" hidden><h3>Hvilke kvalifikationer manglede de ansatte?</h3><p id="skillNote" class="desc"></p><div id="skills"></div><p class="source">Arbejdsgiverne kan angive flere svar. Tallene kan derfor ikke lægges sammen.</p></article>
+<article class="card wide"><h3>Ubesatte rekrutteringsforsøg over tid</h3><p class="desc">Søjlerne viser antal på venstre akse. Linjen viser andelen på højre akse. Månederne angiver udgivelsestidspunktet.</p><div class="chart"><canvas id="recruitment"></canvas></div>
+<p class="source">Kilde: <a href="https://jobindsats.dk/databank/arbejdsmarked/status-pa-arbejdsmarkedet/virksomhedernes-behov-for-arbejdskraft/virksomhedernes-forgaeves-rekrutteringer/">Jobindsats.dk, STARs rekrutteringssurvey</a>. To på hinanden følgende undersøgelser overlapper med tre måneder.</p></article>
+</div></section>
+<section id="branche"><h2>Efterspørgslen over tid og på tværs af brancher</h2>
+<div class="grid"><article class="card wide"><h3>Nyopslåede stillinger på Jobnet i hele landet</h3><div class="chart"><canvas id="vacancies"></canvas></div><p class="source">Kilde: Jobindsats.dk, tabel y25i07. Omlægningen af Jobnet i december 2024 påvirker tallene i december 2024 og januar 2025.</p></article>
+<article class="card wide" id="sectors"><h3>Ledige stillinger i alle sektorer og private virksomheder</h3><div class="chart"><canvas id="allVacancies"></canvas></div><p class="source">Kilde: Danmarks Statistik, <a href="https://www.statistikbanken.dk/LSK12">LSK12</a>. Den samlede opgørelse findes fra 2026.</p></article>
+<article class="card wide" id="industry"><h3>Ledige stillinger efter branche</h3><p class="desc" id="branchPeriod"></p><div id="branches"></div><p class="source">Kilde: Danmarks Statistik, <a href="https://www.statistikbanken.dk/LSK11">LSK11</a>.</p></article></div></section>
+<div class="note"><strong>Sådan læses tallene</strong><p>En annonce på Jobnet kan indeholde flere stillinger. Både deltidsjob og genopslag kan tælle med. Danmarks Statistik opgør ledige stillinger i kvartalet, mens STAR spørger arbejdsgivere om udfaldet af deres rekruttering. De tre tal kan derfor ikke sammenlignes direkte.</p>
+<a href="https://ai-michelklos.github.io/arbejdsmarked/">Tilbage til Arbejdsmarkedet i tal</a></div>
+</div></main>
+<footer>Grafik og databehandling: Michel Klos. Kontakt: <a href="mailto:michel@klos.dk">michel@klos.dk</a></footer>
+<script src="jobs.js?v=20261217b"></script></body></html>
