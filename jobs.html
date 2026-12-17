@@ -1,6 +1,6 @@
-<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Hvor er jobbene? Jobopslag og rekrutteringsudfordringer på det danske arbejdsmarked."><title>Hvor er jobbene?</title><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caladea:wght@400;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="jobs.css?v=20261217d"></head>
+<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Hvor er jobbene? Jobopslag og rekrutteringsudfordringer på det danske arbejdsmarked."><title>Hvor er jobbene?</title><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caladea:wght@400;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="jobs.css?v=20261217e"></head>
 <body><header class="hero"><div class="wrap"><div class="eyebrow">Efterspørgsel efter arbejdskraft</div><h1>Hvor er jobbene?</h1><div class="byline">Udarbejdet af Michel Klos</div><p class="lead">Jobnet viser, hvilke stillinger arbejdsgiverne slår op. Danmarks Statistik opgør, hvor mange stillinger der står ledige.</p>
-<nav><a href="#kort">Jobkort</a><a href="#fag">Stillinger</a><a href="#branche">Sektorer og brancher</a><a href="#rekruttering">Rekruttering</a></nav>
+<nav><a href="#kort">Jobkort</a><a href="#fag">Stillinger</a><a href="#pendling">Pendling</a><a href="#branche">Sektorer og brancher</a><a href="#rekruttering">Rekruttering</a></nav>
 </div></header>
 <main><div class="wrap">
 <div id="status" class="status" role="status">Henter de seneste tal …</div>
@@ -66,6 +66,29 @@
 </section>
 <section id="jobhistorik"><div class="origin">Jobindsats.dk · Jobnet</div><article class="card wide"><h3>Nyopslåede stillinger i hele landet pr. måned</h3><div class="chart"><canvas id="vacancies"></canvas></div><p class="source">Kilde: <a href="https://www.jobindsats.dk/information/om-malinger/om-arbejdsmarked/om-status-pa-arbejdsmarkedet/antal-ledige-stillinger-pa-jobnet/">Jobindsats.dk, antal ledige stillinger på Jobnet</a> (y25i07). Omlægningen af Jobnet i december 2024 påvirker tallene i december 2024 og januar 2025.</p></article>
 </section>
+<section id="pendling" class="dst" hidden>
+<div class="origin">Danmarks Statistik · Erhvervspendling · Årstal</div>
+<h2>Hvor bor og arbejder folk?</h2>
+<p class="intro" id="pendIntro"></p>
+<article class="card">
+<div class="filters">
+<label>Vælg kommune<select id="pendArea"></select></label>
+<label>Retning<select id="direction"><option value="out">Udpendling · Hvor arbejder indbyggerne?</option><option value="in">Indpendling · Hvor bor medarbejderne?</option></select></label>
+</div>
+<div class="maplayout">
+<div class="mapbox">
+<div class="zoom"><button id="pendplus" aria-label="Zoom ind på pendlingskort">+</button><button id="pendminus" aria-label="Zoom ud på pendlingskort">−</button></div>
+<svg id="pendmap" viewBox="0 0 810 950" aria-label="Antal pendlere i hver kommune. Kommunen kan også vælges i listen."></svg>
+<div id="pendtip" hidden></div><div id="pendscale"></div>
+</div>
+<div class="profile">
+<div id="pendFocus" aria-live="polite"></div>
+<h3 id="pendLeaders"></h3><div id="pendTop"></div>
+<p class="desc" id="pendHelp"></p>
+</div></div>
+<p class="source">Kilde: Danmarks Statistik, <a href="https://www.statistikbanken.dk/PEND100">PEND100</a>. Tallene viser forholdet mellem bopæl og arbejdssted på den sidste arbejdsdag i november. Hver beskæftiget tæller én gang, uanset antallet af rejser. Kun offentliggjorte tal for de 98 kommuner indgår. Grå viser manglende tal. Kortgrundlag fra Geodatastyrelsen og Danske Kommuner. Bornholm er flyttet på kortet.</p>
+</article>
+</section>
 <section id="branche" class="dst">
 <div class="origin">Danmarks Statistik · Statistikbanken · Kvartalstal</div>
 <h2>Ledige stillinger fordelt på sektorer og brancher</h2>
@@ -107,4 +130,4 @@
 <div class="note"><a href="#jobindsats">Til toppen</a> · <a href="https://ai-michelklos.github.io/arbejdsmarked/">Tilbage til Arbejdsmarkedet i tal</a></div>
 </div></main>
 <footer>Grafik og databehandling: Michel Klos. Kontakt: <a href="mailto:michel@klos.dk">michel@klos.dk</a></footer>
-<script src="jobs.js?v=20261217d"></script></body></html>
+<script src="jobs.js?v=20261217e"></script></body></html>

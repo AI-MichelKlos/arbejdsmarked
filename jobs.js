@@ -216,6 +216,87 @@
     return [kpi('Ubesatte rekrutteringsforsøg',fmt(d.open), (d.total?'ud af '+fmt(d.total)+' rekrutteringsforsøg':'rekrutteringsforsøg')+annual(d.open,prev?.open)),
       kpi('Andel ubesatte',pct(d.rate),'af alle rekrutteringsforsøg'+annual(d.rate,prev?.rate,' procentpoint'))];
   }
+  function municipalMap(geo,lookup,prefix,selectArea){
+    const paths=new Map(),map=$(prefix+'map');
+    let zoom=1,x=0,y=0,drag=null,moved=false;
+    function frame(){
+      x=Math.max(0,Math.min(x,810-810/zoom));y=Math.max(0,Math.min(y,950-950/zoom));
+      map.setAttribute('viewBox',[x,y,810/zoom,950/zoom].join(' '));
+      map.classList.toggle('magnified',zoom>1);
+      $(prefix+'minus').disabled=zoom<=1;$(prefix+'plus').disabled=zoom>=8;
+    }
+    function magnify(step){
+      const old=zoom;zoom=Math.max(1,Math.min(8,zoom*step));
+      x+=405*(1/old-1/zoom);y+=475*(1/old-1/zoom);frame();
+    }
+    $(prefix+'plus').onclick=()=>magnify(2);$(prefix+'minus').onclick=()=>magnify(.5);frame();
+    map.onpointerdown=ev=>{moved=false;if(zoom>1){drag=[ev.clientX,ev.clientY,x,y];ev.target.setPointerCapture(ev.pointerId)}};
+    map.onpointermove=ev=>{
+      if(!drag)return;
+      const scale=map.getScreenCTM().a,dx=ev.clientX-drag[0],dy=ev.clientY-drag[1];
+      if(Math.hypot(dx,dy)>4)moved=true;
+      x=drag[2]-dx/scale;y=drag[3]-dy/scale;frame();
+    };
+    map.onpointerup=map.onpointercancel=()=>{drag=null;$(prefix+'tip').hidden=true};
+
+    for(const [label,d] of Object.entries(geo||{})){
+      const a=lookup.get(norm(label));if(!a)continue;
+      const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+      path.setAttribute('d',d);map.append(path);paths.set(a,path);
+      path.onclick=()=>{if(!moved)selectArea(a)};
+      path.onpointermove=ev=>{
+        if(drag||ev.pointerType==='touch')return;
+        const t=$(prefix+'tip'),box=map.getBoundingClientRect();
+        t.hidden=false;t.textContent=path.getAttribute('aria-label');
+        t.style.left=Math.max(0,Math.min(box.width-t.offsetWidth,ev.clientX-box.left+10))+'px';
+        t.style.top=Math.max(0,ev.clientY-box.top-t.offsetHeight-10)+'px';
+      };
+      path.onpointerleave=()=>{$(prefix+'tip').hidden=true};
+    }
+    if(paths.size!==98){warn('Kortet kunne ikke vises fuldt ud. Vælg område i listen.');map.parentElement.hidden=true}
+    return {map,paths,resetView(){zoom=1;frame()}};
+  }
+  function commuting(data,geo){
+    if(!data?.matrix || !geo || data.keys?.length!==98 || data.matrix.length!==98 || !data.matrix.every(row=>row.length===98))return false;
+    const names=Object.keys(geo).map(s=>({'Århus':'Aarhus','Brønderslev-Dronninglund':'Brønderslev','Vesthimmerland':'Vesthimmerlands'}[s]||s)).sort((a,b)=>a.localeCompare(b,'da'));
+    const byKey=new Map(names.map(a=>[norm(a),a]));
+    const index=new Map(data.keys.map((k,i)=>[byKey.get(norm(k)),i]));
+    if(index.has(undefined)||index.size!==98)return false;
+    options('pendArea',names);
+    const area=$('pendArea'),direction=$('direction');
+    area.value='Odense';
+    const y=data.meta.latestPeriod;
+    say('pendIntro','November '+y+' · Vælg en kommune og se, hvor mange der krydser kommunegrænsen for at arbejde. Skift retning for at se, hvor medarbejderne kommer fra.');
+    const {paths}=municipalMap(geo,byKey,'pend',a=>{area.value=a;render()});
+    const colors=['#e3eff7','#bfdbed','#8bbbdc','#508ebc','#20699e','#103e66'];
+    const limits=[1,10,50,250,1000],labels=['0','1 til 9','10 til 49','50 til 249','250 til 999','1.000 eller flere'];
+    html('pendscale',labels.map((l,i)=>'<span style="--color:'+colors[i]+'">'+l+'</span>').join('')+'<span style="--color:#9a5b34">Valgt kommune</span>');
+    function render(){
+      const a=area.value,i=index.get(a),out=direction.value==='out';
+      const selected=names.map(label=>{
+        const k=index.get(label),v=out?data.matrix[i][k]:data.matrix[k][i];
+        const node=paths.get(label);
+        const here=k===i;
+        const desc=here?'Bor og arbejder i '+a:out?'Fra '+a+' til '+label:'Fra '+label+' til '+a;
+        node.setAttribute('aria-label',desc+' · '+fmt(v));
+        node.setAttribute('fill',here?'#9a5b34':v==null?'#d3d5d6':colors[limits.filter(n=>v>=n).length]);
+        node.classList.toggle('active',here);
+        if(here)$('pendmap').append(node);
+        return {label,v,here};
+      });
+      const flows=selected.filter(r=>!r.here&&r.v!=null).sort((a,b)=>b.v-a.v);
+      const n=flows.reduce((sum,r)=>sum+r.v,0),inside=data.matrix[i][i];
+      const title=out?'Fra '+a+' til andre kommuner':'Fra andre kommuner til '+a;
+      const link=out?'arbejder i':'bor i';
+      const note=flows.length<97?'Summen omfatter kun kommuner med offentliggjorte tal.':'';
+      html('pendFocus','<h3>'+esc(title)+'</h3><strong>'+fmt(n)+'</strong><p>'+(out?'beskæftigede bor i '+esc(a)+' og arbejder i en anden kommune.':'beskæftigede arbejder i '+esc(a)+' og bor i en anden kommune.')+' '+note+'</p><p><b>'+fmt(inside)+'</b> bor og arbejder i '+esc(a)+'.</p>');
+      say('pendLeaders',out?'Hvor arbejder de?':'Hvor bor de?');
+      bars('pendTop',flows.filter(r=>r.v>0).slice(0,10));
+      say('pendHelp','De ti kommuner, som flest '+link+'. Klik på kortet for at vælge en anden kommune.');
+    }
+    direction.onchange=area.onchange=render;
+    $('pendling').hidden=false;render();return true;
+  }
   function explorer(o,j,e,geo){
     const p=o.latestPeriod, prev=lastYear(p);
     const areas=Object.keys(o.areas).sort((a,b)=>a.localeCompare(b,'da'));
@@ -227,43 +308,9 @@
     say('mapIntro',mp(p)+' · Vælg et område eller klik på en kommune. Søg efter en bestemt stilling for at se, hvor den er slået op.');
     html('mapSource','Kilde: Jobindsats.dk, nyopslåede stillinger på Jobnet (y25i07). '+(e?'Pr. 1.000 beskæftigede er beregnet med Danmarks Statistiks tal for alle beskæftigede efter arbejdssted i november '+e.year+' (<a href="https://www.statistikbanken.dk/RAS501">RAS501</a>). ':'')+'Grå betyder, at tallet mangler eller er skjult. Arbejdsstedet kan være registreret på virksomhedens adresse. <a href="https://github.com/magnuslarsen/geoJSON-Danish-municipalities">Kortgrundlag</a> fra Geodatastyrelsen og Danske Kommuner. Bornholm er flyttet på kortet.');
     if(!e)$('metric').querySelector('[value=density]').disabled=true;
-    const paths=new Map(),map=$('map');
-    let role=null,zoom=1,x=0,y=0,drag=null,moved=false;
-    function frame(){
-      x=Math.max(0,Math.min(x,810-810/zoom));y=Math.max(0,Math.min(y,950-950/zoom));
-      map.setAttribute('viewBox',[x,y,810/zoom,950/zoom].join(' '));
-      map.classList.toggle('magnified',zoom>1);
-      $('minus').disabled=zoom<=1;$('plus').disabled=zoom>=8;
-    }
-    function magnify(step){
-      const old=zoom;zoom=Math.max(1,Math.min(8,zoom*step));
-      x+=405*(1/old-1/zoom);y+=475*(1/old-1/zoom);frame();
-    }
-    $('plus').onclick=()=>magnify(2);$('minus').onclick=()=>magnify(.5);frame();
-    map.onpointerdown=ev=>{moved=false;if(zoom>1){drag=[ev.clientX,ev.clientY,x,y];ev.target.setPointerCapture(ev.pointerId)}};
-    map.onpointermove=ev=>{
-      if(!drag)return;
-      const scale=map.getScreenCTM().a,dx=ev.clientX-drag[0],dy=ev.clientY-drag[1];
-      if(Math.hypot(dx,dy)>4)moved=true;
-      x=drag[2]-dx/scale;y=drag[3]-dy/scale;frame();
-    };
-    map.onpointerup=map.onpointercancel=()=>{drag=null;$('tip').hidden=true};
+    let role=null;
     const selectArea=a=>{$('area').value=a;render()};
-    for(const [label,d] of Object.entries(geo||{})){
-      const a=lookup.get(norm(label));if(!a)continue;
-      const path=document.createElementNS('http://www.w3.org/2000/svg','path');
-      path.setAttribute('d',d);map.append(path);paths.set(a,path);
-      path.onclick=()=>{if(!moved)selectArea(a)};
-      path.onpointermove=ev=>{
-        if(drag||ev.pointerType==='touch')return;
-        const t=$('tip'),box=map.getBoundingClientRect();
-        t.hidden=false;t.textContent=path.getAttribute('aria-label');
-        t.style.left=Math.max(0,Math.min(box.width-t.offsetWidth,ev.clientX-box.left+10))+'px';
-        t.style.top=Math.max(0,ev.clientY-box.top-t.offsetHeight-10)+'px';
-      };
-      path.onpointerleave=()=>{$('tip').hidden=true};
-    }
-    if(paths.size!==98){warn('Kortet kunne ikke vises fuldt ud. Vælg område i listen.');map.parentElement.hidden=true}
+    const {paths,map,resetView}=municipalMap(geo,lookup,'',selectArea);
     function value(a,m){
       return role==null?o.areas[a]?.[m]:j.areas[a]?.[j.periods.indexOf(m)]?.[role];
     }
@@ -291,7 +338,7 @@
       document.addEventListener('click',ev=>{if(!ev.target.closest('.search'))close()});
       search.closest('.search').addEventListener('focusout',ev=>{if(!ev.currentTarget.contains(ev.relatedTarget)&&ev.relatedTarget)close()});
     }else search.disabled=true;
-    $('reset').onclick=()=>{zoom=1;frame();$('area').value=DK;$('metric').value='count';choose(null)};
+    $('reset').onclick=()=>{resetView();$('area').value=DK;$('metric').value='count';choose(null)};
     $('area').onchange=$('metric').onchange=()=>render();
     function render(){
       const a=$('area').value,k=$('metric').value,delta=['diff','percent'].includes(k);
@@ -394,7 +441,7 @@
   }
   async function start(){
     const at=Date.now();
-    const [main,dst,status,geo]=await Promise.all([load(root+'dashboard-data.json?v='+at),load('data/jobs-statbank.json?v='+at),load(alt+'jobs/status.json?v='+at).then(s=>s||load(root+'jobs/status.json?v='+at)),load('data/jobs-map.json')]);
+    const [main,dst,status,geo,pend]=await Promise.all([load(root+'dashboard-data.json?v='+at),load('data/jobs-statbank.json?v='+at),load(alt+'jobs/status.json?v='+at).then(s=>s||load(root+'jobs/status.json?v='+at)),load('data/jobs-map.json'),load('data/jobs-pendling.json?v='+at)]);
     const file=async name=>{
       const path='jobs/'+name+'.json?v='+(status?.checkedAt||at);
       let d=await load(root+path);
@@ -463,6 +510,7 @@
     
     if(o)explorer(o,j?.latestPeriod===o.latestPeriod?j:null,e,geo);
     else warn('Kommunetallene kunne ikke hentes.');
+    if(!commuting(pend,geo))warn('Pendlingstallene kunne ikke hentes.');
     for(const a of document.querySelectorAll('nav a'))a.hidden=$(a.hash.slice(1)).hidden;
   }
   start().catch(error=>{console.error(error);warn('En del af visningen kunne ikke indlæses. Prøv at genindlæse siden.')});
