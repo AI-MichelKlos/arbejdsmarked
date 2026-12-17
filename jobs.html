@@ -13,7 +13,7 @@
 <meta property="og:image:alt" content="Hvor er jobbene? Danmarkskort med kommunegrænser og markører i Jylland, på Fyn og på Sjælland. Grafik af Michel Klos.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://ai-michelklos.github.io/arbejdsmarked/assets/hvor-er-jobbene.png">
-<title>Hvor er jobbene?</title><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caladea:wght@400;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="jobs.css?v=20261217i"></head>
+<title>Hvor er jobbene?</title><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caladea:wght@400;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="jobs.css?v=20261217j"></head>
 <body><header id="top" class="hero"><div class="wrap"><div class="eyebrow">Efterspørgsel efter arbejdskraft</div><h1>Hvor er jobbene?</h1><div class="byline">Udarbejdet af Michel Klos</div><p class="lead">Jobnet viser, hvilke stillinger arbejdsgiverne slår op. Danmarks Statistik opgør antallet af ledige stillinger i hvert kvartal.</p>
 <nav aria-label="Temaer"><a href="#overblik"><b>1</b> Overblik</a><a href="#kort"><b>2</b> Jobkort</a><a href="#stillinger"><b>3</b> Stillinger</a><a href="#pendling"><b>4</b> Pendling</a><a href="#branche"><b>5</b> Sektorer og brancher</a><a href="#rekruttering"><b>6</b> Rekruttering</a></nav>
 </div></header>
@@ -155,19 +155,43 @@
 <p id="surveySummaryText"></p>
 <div id="kpis" class="numbers"></div>
 <p class="method" id="rateSource"></p>
-<a class="more" id="regionJump" href="#surveyRegions" hidden>Se rekrutteringskortet i figur 16</a>
+<div class="surveyLinks">
+<a class="more" id="roleJump" href="#regionalCard" hidden>Se kortet for 24 stillinger</a>
+<a class="more" id="regionJump" href="#surveyRegions" hidden>Se kortet for alle stillinger samlet</a>
+</div>
 </article>
 </div>
 <article class="card" id="surveyHistory"><h3 id="figur-15"><span class="figureNo">Figur 15</span> Ubesatte rekrutteringsforsøg over tid</h3><p class="desc">Søjlerne viser antal på venstre akse. Linjen viser andelen på højre akse. Månederne angiver udgivelsestidspunktet.</p><div class="chart"><canvas id="recruitment" role="img" aria-labelledby="figur-15"></canvas></div>
 <p class="source">Kilde: <a href="https://jobindsats.dk/databank/arbejdsmarked/status-pa-arbejdsmarkedet/virksomhedernes-behov-for-arbejdskraft/virksomhedernes-forgaeves-rekrutteringer/">Jobindsats.dk, STARs rekrutteringssurvey</a> (y25i14). To på hinanden følgende undersøgelser overlapper med tre måneder.</p></article>
-<article class="card" id="regionalCard" hidden>
-<h3 id="tabel-1"><span class="figureNo">Tabel 1</span> Ubesatte rekrutteringsforsøg efter stilling og region</h3>
-<p id="regionalPeriod" class="desc"></p>
-<p class="howto">Hver celle viser, hvor stor en andel af rekrutteringsforsøgene der endte uden ansættelse. Vælg en kolonne for at sortere stillingerne.</p>
-<div class="heatkey"><span>Lav andel</span><i aria-hidden="true"></i><span>Høj andel</span><span class="noData">Tal mangler</span></div>
-<details class="regionNames"><summary>Forkortelser for områderne</summary><p>DK er hele landet. De fem regioner står i rækkefølgen Hovedstaden, Sjælland, Syddanmark, Midtjylland og Nordjylland.</p></details>
-<div id="regionalTable"></div>
-<p class="source">Kilde: <a href="https://jobindsats.dk/databank/arbejdsmarked/status-pa-arbejdsmarkedet/virksomhedernes-behov-for-arbejdskraft/virksomhedernes-forgaeves-rekrutteringer/">Jobindsats.dk, STARs rekrutteringssurvey</a> (y25i14). Tabellen følger opdelingen i <a href="https://star.dk/media/vnecmkwm/rekrutteringssurvey-vinter-2026.pdf#page=9">figur 4 i vinterrapporten 2026</a>. Tallene er afrundet til hele procent. Skravering betyder, at der ikke er offentliggjort et tal, fx på grund af for få svar. Landstallet er opgjort af STAR.</p>
+<article class="card" id="regionalCard" hidden aria-labelledby="figur-17">
+<div class="roleHead">
+<div><h3 id="figur-17"><span class="figureNo">Figur 17</span> Hvor er det sværest at finde medarbejdere?</h3>
+<p id="regionalPeriod" class="desc"></p></div>
+<label>Vælg stilling<select id="regionalRole" aria-controls="roleMap roleReading"></select></label>
+</div>
+<p class="mapHelp" id="roleHelp">Kortet viser, hvor stor en andel af rekrutteringsforsøgene der endte uden en ansættelse. Hold musen over en region, eller tryk på den for at sammenligne med hele landet.</p>
+<div class="maplayout">
+<div class="mapPanel">
+<div id="roleStage">
+<svg id="roleMap" class="regionMap" viewBox="0 0 810 950" role="group" aria-labelledby="figur-17" aria-describedby="roleHelp"></svg>
+<div id="roleTip" aria-hidden="true" hidden></div>
+</div>
+<div class="roleKey" id="roleKey"></div>
+</div>
+<div class="profile roleProfile">
+<div id="roleReading" aria-live="polite" aria-atomic="true">
+<p class="origin" id="roleTitle"></p>
+<h4 id="roleRegion"></h4>
+<div id="roleComparison"></div>
+<p id="roleStory"></p>
+</div>
+<details class="roleMethod"><summary>Hvorfor netop 24 stillinger?</summary>
+<p>STAR har valgt stillinger med så mange jobopslag, at man regelmæssigt kan få nok svar i de fleste regioner. De 24 stillinger dækker tilsammen cirka 45 pct. af alle jobopslag.</p>
+<p>STAR skal bruge mindst 30 svar for at belyse en stilling på et statistisk robust grundlag. <a href="https://star.dk/da/viden-og-tal/udvikling-paa-arbejdsmarkedet/rekrutteringssurvey">Læs om STARs metode</a>.</p>
+</details>
+</div>
+</div>
+<p class="source">Kilde: <a href="https://jobindsats.dk/databank/arbejdsmarked/status-pa-arbejdsmarkedet/virksomhedernes-behov-for-arbejdskraft/virksomhedernes-forgaeves-rekrutteringer/">Jobindsats.dk, STARs rekrutteringssurvey</a> (y25i14). Forskellen i procentpoint er beregnet ud fra de offentliggjorte andele i hele procent. Grå betyder, at tallet ikke er offentliggjort. Bornholm er flyttet på kortet og hører til Hovedstaden. Kortgrundlag som i figur 1.</p>
 </article>
 <article class="card" id="surveyRegions" hidden>
 <div class="maplayout">
@@ -182,7 +206,7 @@
 <option value="hires">Rekrutteringer</option>
 </select></label>
 <p id="regionPeriod" class="desc"></p>
-<svg id="surveyMap" viewBox="0 0 810 950" role="group" aria-labelledby="figur-16" aria-describedby="surveyScale"></svg>
+<svg id="surveyMap" class="regionMap" viewBox="0 0 810 950" role="group" aria-labelledby="figur-16" aria-describedby="surveyScale"></svg>
 <p id="surveyScale" class="desc"></p>
 </div>
 <div class="profile">
@@ -210,4 +234,4 @@
 <div class="note"><a href="#top">Til toppen</a> · <a href="https://ai-michelklos.github.io/arbejdsmarked/">Tilbage til Arbejdsmarkedet i tal</a></div>
 </div></main>
 <footer>Grafik og databehandling: Michel Klos. Kontakt: <a href="mailto:michel@klos.dk">michel@klos.dk</a></footer>
-<script src="jobs.js?v=20261217i"></script></body></html>
+<script src="jobs.js?v=20261217j"></script></body></html>

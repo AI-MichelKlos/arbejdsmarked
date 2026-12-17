@@ -82,44 +82,54 @@ label{font-size:.86rem;color:var(--brown);font-weight:bold}input,select{font-wei
 #surveyStatus:not(:empty){padding:12px;background:var(--sand);margin-bottom:14px}
 #surveySummary{margin-bottom:16px}
 #surveySummary .method{margin:0}
-#regionalCard{margin-bottom:16px}
-.howto{margin:0 0 12px;color:#50453d;font-size:.95rem}
-.heatkey{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.83rem;color:var(--muted);margin:14px 0}
-.heatkey i{width:clamp(72px,13vw,160px);height:12px;border-radius:3px;background:linear-gradient(to right,#f8eee3,#f1d6b7,#e8b485,#d99359,#b66535,#904522,#642912)}
-.noData:before,#regionalTable td.unpublished{background:repeating-linear-gradient(135deg,#f3f3f3,#f3f3f3 4px,#d8d8d8 4px,#d8d8d8 6px);color:#545454}
-.noData:before{content:'';display:inline-block;width:20px;height:13px;border:1px solid #ccc;vertical-align:middle;margin:0 7px 0 8px}
-#regionalTable table{border-spacing:2px;table-layout:fixed;width:100%;font-size:.92rem;font-variant-numeric:tabular-nums}
-#regionalTable th,#regionalTable td{border-radius:3px;padding:8px 7px}
-#regionalTable td{font-weight:bold;text-align:center;white-space:nowrap}
-#regionalTable thead th{padding:0;position:sticky;top:0;background:#fff;z-index:1}
-#regionalTable thead th:first-child{width:25%}
-#regionalTable th button{border:0;border-radius:3px;background:#f4ede5;font-weight:bold;font-size:.87rem;width:100%;padding:8px 3px;color:var(--brown);min-height:54px}
-#regionalTable thead th:not([aria-sort="none"]) button{color:white;background:var(--brown)}
-#regionalTable th button:hover{text-decoration:underline}
-#regionalTable tbody th,#regionalTable thead th:first-child button{text-align:left;padding-left:9px}
-#regionalTable tbody th{font-weight:500;overflow-wrap:anywhere;background:#faf7f3}
-#regionalTable tbody tr:hover{outline:2px solid var(--brown);outline-offset:0}
-#regionalTable abbr{display:none}
-@media(max-width:1050px){
- #regionalTable abbr{display:inline}
- #regionalTable button span{display:none}
- #regionalTable th button{min-height:44px}
+@media(max-width:700px){#jobindsats #people{padding:14px}}
+#regionalCard{margin-bottom:16px;scroll-margin-top:12px}
+.surveyLinks{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:12px}
+.roleHead{display:flex;align-items:center;justify-content:space-between;gap:10px 24px;flex-wrap:wrap}
+.roleHead label{display:block;width:min(100%,390px);min-width:0}
+#regionalRole{display:block;text-overflow:ellipsis}
+#regionalPeriod{margin:0}
+.mapHelp{margin:14px 0 18px;font-size:.95rem;color:var(--muted)}
+#roleStage{position:relative}
+#roleTip{position:absolute;top:10px;left:10px;z-index:1;pointer-events:none;color:white;background:var(--brown);border-radius:8px;padding:12px 14px;box-shadow:0 3px 14px #2b211b26;width:min(260px,calc(100% - 20px));font-size:.87rem;font-variant-numeric:tabular-nums}
+#roleTip.tipRight{left:auto;right:10px}
+#roleTip.tipBottom{top:auto;bottom:10px}
+#roleTip strong,#roleTip span{display:block}
+#roleTip strong{font:700 1.15rem var(--heading)}
+#roleTip span{color:var(--sand);margin:2px 0 8px;overflow-wrap:anywhere}
+#roleTip div{display:flex;justify-content:space-between;gap:5px}
+#roleTip div:last-child{border-top:1px solid #fff4;padding-top:5px;margin-top:5px}
+.roleKey{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 15px;margin-top:12px;color:var(--muted);font-size:.8rem}
+.roleKey span{display:inline-flex;align-items:center;gap:6px}
+.roleKey span:before{content:"";width:14px;height:14px;border-radius:3px;background:var(--swatch)}
+.roleProfile{align-self:center;min-width:0;padding:16px 3%}
+#roleReading{border-top:3px solid var(--cognac);padding-top:20px;overflow-wrap:anywhere}
+#roleRegion{color:var(--brown);font:700 clamp(1.6rem,2.4vw,2rem)/1.15 var(--heading);margin:0 0 18px}
+#roleComparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-block:1px solid var(--line);padding:16px 0}
+#roleComparison div+div{border-left:1px solid var(--line);padding-left:18px}
+#roleComparison span{display:block;color:var(--muted);font-size:.93rem}
+#roleComparison strong{display:block;margin-top:4px;font-size:clamp(1.5rem,3vw,2.3rem);color:var(--brown);line-height:1.22}
+#roleComparison div:first-child strong{color:var(--cognac)}
+#roleStory{line-height:1.55;font-size:1.05rem;margin:18px 0}
+.roleMethod{border-top:1px solid var(--line);padding-top:12px;font-size:.9rem;color:var(--muted)}
+.roleMethod summary{cursor:pointer;color:var(--brown);font-weight:bold;padding:6px 0}
+.roleMethod a{color:var(--cognac)}
+@media(max-width:900px){
+ .roleProfile{padding:0}
+ #roleReading{padding-top:12px}
+ #roleStory{font-size:.95rem}
+ .roleHead label{width:100%}
 }
-@media(max-width:700px){
- #jobindsats #people{padding:14px}
- #regionalTable table,#regionalTable thead,#regionalTable tbody{display:block;width:100%}
- #regionalTable thead{position:sticky;top:0;z-index:2;background:white}
- #regionalTable tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}
- #regionalTable thead th:first-child,#regionalTable tbody th{grid-column:1/-1;width:100%}
- #regionalTable thead th:first-child button{min-height:32px}
- #regionalTable th button{font-size:clamp(.65rem,2.85vw,.84rem);padding:4px 0;letter-spacing:-.02em}
- #regionalTable tbody th{padding:10px 0 3px;background:white;font-size:.85rem;font-weight:bold}
- #regionalTable td{font-size:clamp(.66rem,3vw,.86rem);padding:8px 0}
- .heatkey{font-size:.76rem;gap:6px}.noData:before{margin-left:0}
+@media(max-width:520px){
+ #roleTip{font-size:.78rem;padding:8px 10px;width:min(219px,calc(100% - 12px));top:6px;left:6px}
+ #roleTip.tipRight{right:6px}
+ #roleTip.tipBottom{bottom:6px}
+ #roleTip strong{font-size:1rem}
+ #roleTip span{margin-bottom:4px}
+ .roleKey{font-size:.75rem;gap:6px 10px}
+ #roleComparison div+div{padding-left:12px}
+ #roleComparison span{font-size:.84rem}
 }
-.regionNames{display:none;font-size:.84rem;margin:10px 0;color:var(--muted)}
-.regionNames summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-@media(max-width:1050px){.regionNames{display:block}}
 
 #pendling .filters label:last-child{flex-grow:1.55}#pendTop .row{padding-block:6px}#pendHelp{margin-top:12px}#pendFocus strong{color:#146298}
 
@@ -144,15 +154,15 @@ label{font-size:.86rem;color:var(--brown);font-weight:bold}input,select{font-wei
 #surveyRegions h3{margin:0 0 12px}
 #surveyRegions label{display:block}
 #regionPeriod{margin:12px 0}
-#surveyMap{display:block;width:100%;max-height:545px;background:#faf7f3;border-radius:8px}
-#surveyMap>g{cursor:pointer;outline:none}
-#surveyMap .regionLand{fill:var(--regionColor);stroke:var(--regionColor);stroke-width:1.6;stroke-linejoin:round;filter:drop-shadow(0 1.8px 0 white) drop-shadow(0 -1.8px 0 white)}
-#surveyMap rect{fill:white;stroke:var(--stone);stroke-width:1.5}
-#surveyMap text{text-anchor:middle;fill:var(--brown);font:500 29px var(--sans)}
-#surveyMap .regionNumber{font-size:34px;font-weight:bold}
-#surveyMap>g[aria-pressed=true] rect{fill:var(--brown);stroke:white;stroke-width:3}
-#surveyMap>g[aria-pressed=true] text{fill:white}
-#surveyMap>g:hover rect,#surveyMap>g:focus-visible rect{stroke:#146298;stroke-width:6}
+.regionMap{display:block;width:100%;max-height:545px;background:#faf7f3;border-radius:8px}
+.regionMap>g{cursor:pointer;outline:none}
+.regionMap .regionLand{fill:var(--regionColor);stroke:var(--regionColor);stroke-width:1.6;stroke-linejoin:round;filter:drop-shadow(0 1.8px 0 white) drop-shadow(0 -1.8px 0 white)}
+.regionMap rect{fill:white;stroke:var(--stone);stroke-width:1.5}
+.regionMap text{text-anchor:middle;fill:var(--brown);font:500 29px var(--sans)}
+.regionMap .regionNumber{font-size:34px;font-weight:bold}
+:is(#surveyMap>g[aria-pressed=true],#roleMap>g.reading) rect{fill:var(--brown);stroke:white;stroke-width:3}
+:is(#surveyMap>g[aria-pressed=true],#roleMap>g.reading) text{fill:white}
+.regionMap>g:hover rect,.regionMap>g:focus-visible rect{stroke:#146298;stroke-width:6}
 #surveyScale{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0 0;font-variant-numeric:tabular-nums}
 #surveyScale i{height:10px;width:42%;border-radius:4px;background:linear-gradient(to right,#f5dfc5,#e7ba8a,#d39860,#b87641,#94552d,#63351f)}
 #surveyComparison{width:100%;border-spacing:0;table-layout:fixed;margin:24px 0 18px;font-size:.96rem;font-variant-numeric:tabular-nums}
@@ -171,7 +181,7 @@ label{font-size:.86rem;color:var(--brown);font-weight:bold}input,select{font-wei
  #surveyComparison th:first-child{width:43%;padding-left:7px}
  #surveyRegions select{font-size:16px;text-overflow:ellipsis}
 }
-#regionJump{margin-top:12px}
+
 
 /* Numbered themes and links for sharing */
 .hero nav{gap:9px 20px}

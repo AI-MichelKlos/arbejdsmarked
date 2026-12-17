@@ -201,7 +201,7 @@
     const month=(n)=>new Date(+period.slice(0,4),+period.slice(-2)-1-n,1).toLocaleDateString('da-DK',{month:'long',year:'numeric'});
     say('surveySummaryText','STAR spørger arbejdsgiverne, om de fik ansat nogen. Udgivelsen fra '+month(0)+' bygger på jobopslag fra '+month(9)+' til '+month(4)+'.');
     say('surveyPeriod','Et rekrutteringsforsøg er ubesat, når arbejdsgiveren ikke fik ansat nogen. En ansættelse, hvor medarbejderen manglede nogle af de ønskede kvalifikationer, opgøres særskilt.');
-    say('rateSource',d.total?'Landsandelen er beregnet ud fra Jobindsats’ antal og vist med én decimal. Regionstabellen viser Jobindsats’ afrundede andele i hele procent.':'Kilde: Jobindsats.dk, STARs rekrutteringssurvey.');
+    say('rateSource',d.total?'Landsandelen er beregnet ud fra Jobindsats’ antal og vist med én decimal. På regionskortene vises Jobindsats’ andele i hele procent.':'Kilde: Jobindsats.dk, STARs rekrutteringssurvey.');
     say('topPeriod','Hele landet · '+mp(period)+' · antal efter stilling');
     bars('occupations',(survey?.top||old.topOccupations).slice(0,15).map(r=>({label:r.name,v:r.value})));
     if(survey){
@@ -413,48 +413,6 @@
     }
     render();
   }
-  function regionalTable(data,period){
-    const showError=msg=>say('surveyStatus',[$('surveyStatus').textContent,msg].filter(Boolean).join(' '));
-    if(!data || data.latestPeriod!==period || data.regions?.length!==6 ||
-       data.rows?.length!==24 || !data.rows.every(row=>row.rates?.length===6)){
-      showError('Regionstal for denne udgivelse er ikke tilgængelige.');return;
-    }
-    const headings=['Stilling',...data.regions];
-    const short=['Stilling','DK','Hov.','Sjæl.','Syd','Midt','Nord'];
-    const colors=['#f8eee3','#f1d6b7','#e8b485','#d99359','#b66535','#904522','#642912'];
-    const max=Math.max(1,...data.rows.flatMap(row=>row.rates).filter(Number.isFinite));
-    const cell=(value,label)=>{
-      if(!Number.isFinite(value))return '<td class="unpublished" aria-label="'+esc(label)+', tal mangler" title="Tal mangler"><span aria-hidden="true">·</span></td>';
-      const level=Math.min(colors.length-1,Math.floor(value/max*colors.length));
-      const text=fmt(value)+' %';
-      return '<td style="background:'+colors[level]+';color:'+(level>=4?'white':'#2b211b')+'" title="'+esc(label)+' · '+text+'">'+text+'</td>';
-    };
-    let column=1,ascending=false;
-    const table=$('regionalTable');
-    function render(){
-      const rows=[...data.rows].sort((a,b)=>{
-        const alpha=a.name.localeCompare(b.name,'da');
-        if(!column)return ascending?alpha:-alpha;
-        const x=a.rates[column-1],y=b.rates[column-1];
-        if(x==null||y==null)return (x==null)-(y==null)||alpha;
-        return (ascending?x-y:y-x)||alpha;
-      });
-      const head=headings.map((label,i)=>{
-        const active=column===i,dir=active?(ascending?'ascending':'descending'):'none';
-        return '<th scope="col" aria-sort="'+dir+'"><button type="button" aria-label="Sortér efter '+esc(label)+'" title="'+esc(label)+'"><span>'+esc(label)+'</span><abbr>'+short[i]+'</abbr>'+(active?(ascending?' ↑':' ↓'):'')+'</button></th>';
-      }).join('');
-      const body=rows.map(r=>'<tr><th scope="row">'+esc(r.name)+'</th>'+r.rates.map((v,i)=>cell(v,r.name+', '+data.regions[i])).join('')+'</tr>').join('');
-      table.innerHTML='<table aria-labelledby="tabel-1" aria-describedby="regionalPeriod"><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table>';
-      const btns=table.querySelectorAll('button');
-      btns.forEach((b,i)=>b.onclick=()=>{
-        ascending=i===column?!ascending:i===0;column=i;render();
-        table.querySelectorAll('button')[i].focus({preventScroll:true});
-      });
-    }
-    say('regionalPeriod',data.rows.length+' stillinger · Udgivet '+mp(period)+' · Andel i procent');
-    $('regionalCard').hidden=false;
-    render();
-  }
   // Map the survey's five regions to the same 98 municipal outlines as the job map.
   const regionShapes=[
     ['Nordjylland',310,195,'Aalborg|Brønderslev-Dronninglund|Frederikshavn|Hjørring|Jammerbugt|Læsø|Mariagerfjord|Morsø|Rebild|Thisted|Vesthimmerland'],
@@ -463,6 +421,114 @@
     ['Sjælland',578,699,'Faxe|Greve|Guldborgsund|Holbæk|Kalundborg|Køge|Lejre|Lolland|Næstved|Odsherred|Ringsted|Roskilde|Slagelse|Solrød|Sorø|Stevns|Vordingborg'],
     ['Hovedstaden',693,534,'Albertslund|Allerød|Ballerup|Bornholm|Brøndby|Dragør|Egedal|Fredensborg|Frederiksberg|Frederikssund|Furesø|Gentofte|Gladsaxe|Glostrup|Gribskov|Halsnæs|Helsingør|Herlev|Hillerød|Hvidovre|Høje-Taastrup|Hørsholm|Ishøj|København|Lyngby-Taarbæk|Rudersdal|Rødovre|Tårnby|Vallensbæk']
   ];
+  function regionPathsAvailable(geo){
+    return !!geo && regionShapes.every(s=>s[3].split('|').every(m=>geo[m]));
+  }
+  // Both regional maps use the same boundaries, labels and keyboard controls.
+  function drawRegions(map,geo,select){
+    return regionShapes.map(([name,x,y,towns])=>{
+      const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+      const path=towns.split('|').map(m=>geo[m]).join(' ');
+      g.setAttribute('tabindex','0');
+      g.setAttribute('role','button');
+      g.innerHTML='<path class="regionLand" d="'+esc(path)+'"/><g transform="translate('+x+' '+y+')"><rect x="-112" y="-42" width="224" height="84" rx="12"/><text y="-7">'+esc(name)+'</text><text class="regionNumber" y="29"></text></g>';
+      g.onclick=()=>select(name);
+      g.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();g.onclick()}};
+      map.append(g);
+      return {name,g};
+    });
+  }
+  function surveyMonths(period){
+    const month=offset=>new Date(+period.slice(0,4),+period.slice(-2)-1-offset,1).toLocaleDateString('da-DK',{month:'long',year:'numeric'});
+    return 'Jobopslag fra '+month(9)+' til '+month(4)+' · Udgivet '+month(0)+'.';
+  }
+  function regionalOccupations(data,period,geo){
+    const names=[DK,...regionShapes.map(s=>s[0])];
+    if(!period||data?.latestPeriod!==period||!regionPathsAvailable(geo)||
+       data.regions?.length!==6||!names.every(name=>data.regions.includes(name))||
+       data.rows?.length!==24||!data.rows.every(row=>row.name&&row.rates?.length===6&&
+         row.rates.every(v=>v===null||(Number.isFinite(v)&&v>=0&&v<=100)))){
+      say('surveyStatus',[$('surveyStatus').textContent,'Kortet for de 24 stillinger er ikke tilgængeligt for denne udgivelse.'].filter(Boolean).join(' '));
+      return;
+    }
+    const choice=$('regionalRole'),map=$('roleMap'),tip=$('roleTip');
+    const roles=new Map(data.rows.map(row=>[row.name,row.rates]));
+    const titles=[...roles.keys()].sort((a,b)=>a.localeCompare(b,'da'));
+    options('regionalRole',titles);
+    choice.value=roles.has('Pædagog')?'Pædagog':titles[0];
+    say('regionalPeriod',surveyMonths(period));
+    const bands=[
+      [10,'#f1d9bc','Under 10 %'],[20,'#dea56e','10 til 19 %'],
+      [30,'#ae6537','20 til 29 %'],[Infinity,'#69341e','30 % eller mere']
+    ];
+    const missing='#c9cdd0';
+    html('roleKey',[...bands,[null,missing,'Intet tal']].map(([,color,text])=>'<span style="--swatch:'+color+'">'+text+'</span>').join(''));
+    const rate=name=>roles.get(choice.value)[data.regions.indexOf(name)];
+    const percent=n=>n==null?'Intet tal':fmt(n)+' %';
+    let selected='Syddanmark';
+    const shapes=drawRegions(map,geo,name=>{
+      selected=name;
+      compare(name,true);
+    });
+    function comparison(name){
+      const local=rate(name),dk=rate(DK),delta=diff(local,dk);
+      const points=delta==null?'':fmt(Math.abs(delta))+' procentpoint';
+      const difference=delta==null?'Kan ikke beregnes':(delta>0?'+':delta<0?'−':'')+points;
+      const role=choice.value.toLocaleLowerCase('da-DK');
+      let story;
+      if(local==null){
+        story='Jobindsats har ikke offentliggjort en andel for stillingen som '+role+' i '+name+'. Det kan fx skyldes for få svar.';
+      }else{
+        story='I '+name+' endte '+fmt(local)+' pct. af forsøgene på at rekruttere en '+role+' uden en ansættelse. ';
+        if(delta==null)story+='Der er ikke offentliggjort et landstal for stillingen.';
+        else if(delta===0)story+='Andelen er den samme som på landsplan.';
+        else story+='Det er '+points+(delta>0?' over ':' under ')+'landsgennemsnittet for stillingen.';
+      }
+      return {local,dk,difference,story};
+    }
+    function compare(name,showTip){
+      const {local,dk,difference,story}=comparison(name);
+      for(const shape of shapes){
+        shape.g.setAttribute('aria-pressed',String(shape.name===selected));
+        shape.g.classList.toggle('reading',shape.name===name);
+      }
+      say('roleTitle',choice.value);
+      say('roleRegion','Region '+name);
+      html('roleComparison',[[name,local],[DK,dk]].map(([label,n])=>
+        '<div><span>'+esc(label)+'</span><strong>'+percent(n)+'</strong></div>').join(''));
+      say('roleStory',story);
+      tip.hidden=!showTip;
+      if(!showTip)return;
+      html('roleTip','<strong>Region '+esc(name)+'</strong><span>'+esc(choice.value)+'</span>'+
+        '<div>Ubesatte forsøg <b>'+percent(local)+'</b></div><div>Hele landet <b>'+percent(dk)+'</b></div>'+
+        '<div>Forskel <b>'+difference+'</b></div>');
+      // Place details opposite the region so the selected label stays visible on touchscreens.
+      const [,x,y]=regionShapes.find(s=>s[0]===name);
+      tip.classList.toggle('tipRight',x<405);
+      tip.classList.toggle('tipBottom',y<475);
+    }
+    function render(){
+      for(const {name,g} of shapes){
+        const {local,dk,difference}=comparison(name);
+        const color=local==null?missing:bands.find(([upper])=>local<upper)[1];
+        g.style.setProperty('--regionColor',color);
+        g.querySelector('.regionNumber').textContent=percent(local);
+        g.setAttribute('aria-label',name+', '+choice.value+', ubesatte forsøg '+percent(local)+', hele landet '+percent(dk)+', forskel '+difference);
+      }
+      compare(selected,false);
+    }
+    for(const {name,g} of shapes){
+      g.onpointerenter=ev=>{if(ev.pointerType!=='touch')compare(name,true)};
+      g.onpointerleave=ev=>{if(ev.pointerType!=='touch')compare(selected,false)};
+      g.onfocus=()=>{if(g.matches(':focus-visible'))compare(name,true)};
+      g.onblur=()=>compare(selected,false);
+    }
+    document.addEventListener('keydown',ev=>{if(!tip.hidden&&ev.key==='Escape')compare(selected,false)});
+    document.addEventListener('pointerdown',ev=>{if(!tip.hidden&&(ev.target===map||!map.contains(ev.target)))compare(selected,false)});
+    choice.onchange=render;
+    render();
+    $('regionalCard').hidden=$('roleJump').hidden=false;
+  }
   function surveyRegions(data,survey,geo,status){
     const areas=data?.areas,period=survey?.latestPeriod;
     const names=regionShapes.map(([name])=>name);
@@ -478,7 +544,7 @@
     if(!period||data?.latestPeriod!==period||!geo||!areas||
        [DK,...names].some(n=>!areas[n]||Object.keys(metrics).some(k=>!Number.isFinite(areas[n][k])))||
        ['open','other','total'].some(k=>areas[DK][k]!==survey.series[period]?.[k])||
-       regionShapes.some(s=>s[3].split('|').some(m=>!geo[m]))){
+       !regionPathsAvailable(geo)){
       note('Regionskortet er ikke tilgængeligt for denne udgivelse.');return;
     }
     if(status?.sourceStatus?.regionTotals?.state==='stale')note('Kortet viser de senest gemte regionstal fra samme udgivelse.');
@@ -487,22 +553,10 @@
     if(areas['Uoplyst område'])choices.push('Uoplyst område');
     options('surveyArea',choices);
     metric.value='openRate';
-    const month=offset=>new Date(+period.slice(0,4),+period.slice(-2)-1-offset,1).toLocaleDateString('da-DK',{month:'long',year:'numeric'});
-    say('regionPeriod','Jobopslag fra '+month(9)+' til '+month(4)+' · Udgivet '+month(0)+'.');
+    say('regionPeriod',surveyMonths(period));
     const value=(n,key)=>fmt(n)+(n!=null&&key.endsWith('Rate')?' %':'');
     const colors=['#f5dfc5','#e7ba8a','#d39860','#b87641','#94552d','#63351f'];
-    // Keep each region as a single focusable object, including its islands.
-    const shapes=regionShapes.map(([name,x,y,towns])=>{
-      const g=document.createElementNS('http://www.w3.org/2000/svg','g');
-      const path=towns.split('|').map(m=>geo[m]).join(' ');
-      g.setAttribute('tabindex','0');
-      g.setAttribute('role','button');
-      g.innerHTML='<path class="regionLand" d="'+esc(path)+'"/><g transform="translate('+x+' '+y+')"><rect x="-112" y="-42" width="224" height="84" rx="12"/><text y="-7">'+esc(name)+'</text><text class="regionNumber" y="29"></text></g>';
-      g.onclick=()=>{choice.value=name;render()};
-      g.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();g.onclick()}};
-      map.append(g);
-      return {name,g};
-    });
+    const shapes=drawRegions(map,geo,name=>{choice.value=name;render()});
     function render(){
       const key=metric.value,region=choice.value;
       const vals=names.map(n=>areas[n][key]),low=Math.min(...vals),high=Math.max(...vals);
@@ -545,7 +599,8 @@
   async function showLinkedSection(){
     // Maps and rankings are hidden until the asynchronous data loads finish.
     await document.fonts?.ready;
-    const target=$(window.location.hash.slice(1));
+    const id=window.location.hash.slice(1);
+    const target=$(id==='tabel-1'?'regionalCard':id);
     if(!target)return;
     if(target.closest('[hidden]')){
       warn('Det valgte afsnit er ikke tilgængeligt lige nu.');
@@ -592,7 +647,7 @@
     html('kpis',recruitmentCards.join(''));
     if(status?.sourceStatus?.regional?.state==='stale')say('surveyStatus','Seneste opdatering af regionstal mislykkedes. Her vises de gemte tal fra samme udgivelse.');
     if(status?.sourceStatus?.survey?.checkedAt)say('surveyUpdated','Kontrolleret '+new Date(status.sourceStatus.survey.checkedAt).toLocaleDateString('da-DK',{dateStyle:'long'}));
-    if(recruitmentCards.length)regionalTable(regional,survey?.latestPeriod||main?.failedRecruitment?.topPeriod);
+    if(recruitmentCards.length)regionalOccupations(regional,survey?.latestPeriod||main?.failedRecruitment?.topPeriod,geo);
     if(dst){
       const a=dst.allVacancies,i=a.labels.length-1,year=a.labels.indexOf(lastYear(a.labels[i]));
       const publicCounts=a.count.map((v,k)=>diff(v,a.privateCount[k]));
