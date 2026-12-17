@@ -1,5 +1,5 @@
 <!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Hvor er jobbene? Jobopslag og rekrutteringsudfordringer på det danske arbejdsmarked."><title>Hvor er jobbene?</title><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caladea:wght@400;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="jobs.css?v=20261217e"></head>
-<body><header class="hero"><div class="wrap"><div class="eyebrow">Efterspørgsel efter arbejdskraft</div><h1>Hvor er jobbene?</h1><div class="byline">Udarbejdet af Michel Klos</div><p class="lead">Jobnet viser, hvilke stillinger arbejdsgiverne slår op. Danmarks Statistik opgør, hvor mange stillinger der står ledige.</p>
+<body><header class="hero"><div class="wrap"><div class="eyebrow">Efterspørgsel efter arbejdskraft</div><h1>Hvor er jobbene?</h1><div class="byline">Udarbejdet af Michel Klos</div><p class="lead">Jobnet viser, hvilke stillinger arbejdsgiverne slår op. Danmarks Statistik opgør antallet af ledige stillinger i hvert kvartal.</p>
 <nav><a href="#kort">Jobkort</a><a href="#fag">Stillinger</a><a href="#pendling">Pendling</a><a href="#branche">Sektorer og brancher</a><a href="#rekruttering">Rekruttering</a></nav>
 </div></header>
 <main><div class="wrap">
@@ -21,7 +21,7 @@
 <div class="between"><h2>Danmarks Statistik <span>Hele landet</span></h2><small id="dstUpdated"></small></div>
 <article class="card">
 <div class="origin" id="dstPeriod"></div>
-<h3>Hvor mange stillinger stod ledige?</h3>
+<h3>Hvor mange ledige stillinger var der?</h3>
 <p>Danmarks Statistik opgør antallet af ledige stillinger på tre tællingsdatoer i kvartalet. En stilling kan stadig være ledig, selv om den blev slået op i en tidligere måned.</p>
 <div id="dstCounts" class="numbers"></div>
 <p class="explain" id="rateNote"></p>
@@ -29,7 +29,7 @@
 <div class="between"><a class="more" href="#branche">Se udviklingen og branchefordelingen</a><a class="more" href="https://www.statistikbanken.dk/LSK12">Statistikbanken · LSK12</a></div>
 </article>
 </div>
-<p class="note overlap"><strong>Hvorfor kan man ikke lægge tallene sammen?</strong> En stilling, der bliver slået op på Jobnet i maj og stadig står ledig på en tællingsdato i juni, kan indgå i begge opgørelser.</p>
+<p class="note overlap"><strong>Hvorfor kan man ikke lægge tallene sammen?</strong> En stilling, der bliver slået op på Jobnet i maj og er ledig på en tællingsdato i juni, kan indgå i begge opgørelser.</p>
 <section id="kort" hidden>
 <div class="origin" id="mapOrigin">Jobindsats.dk · Jobnet</div>
 <h2>Hvor søger virksomhederne medarbejdere?</h2>
@@ -94,7 +94,7 @@
 <h2>Ledige stillinger fordelt på sektorer og brancher</h2>
 <p class="intro">Sektorer viser, om arbejdspladsen er privat eller offentlig. Brancher viser, hvad arbejdspladsen beskæftiger sig med. Én branche kan rumme både private og offentlige arbejdspladser.</p>
 <div class="grid"><article class="card wide" id="sectors"><h3>Ledige stillinger i den private og offentlige sektor</h3><div class="chart"><canvas id="allVacancies"></canvas></div><p class="source">Kilde: Danmarks Statistik, <a href="https://www.statistikbanken.dk/LSK12">LSK12</a>. Opgørelsen dækker hele landet fra 2026. De to dele af hver søjle udgør tilsammen det samlede antal ledige stillinger.</p></article>
-<article class="card wide" id="industry"><h3>Ledige stillinger efter branche</h3><p class="desc" id="branchPeriod"></p><div id="branches"></div><p class="source">Kilde: Danmarks Statistik, <a href="https://www.statistikbanken.dk/LSK11">LSK11</a>. Procenten er andelen af alle stillinger i den enkelte branche, som står ledige. Kun brancher med offentliggjorte antal er vist.</p></article></div></section>
+<article class="card wide" id="industry"><h3>Ledige stillinger efter branche</h3><p class="desc" id="branchPeriod"></p><div id="branches"></div><p class="source">Kilde: Danmarks Statistik, <a href="https://www.statistikbanken.dk/LSK11">LSK11</a>. Procenten viser, hvor stor en andel af stillingerne i branchen der er ledige. Kun brancher med offentliggjorte antal er vist.</p></article></div></section>
 <section id="rekruttering">
 <div class="origin">Jobindsats.dk · STARs rekrutteringssurvey · Kvartalsvis udgivelse</div>
 <div class="between"><h2>Hvor er det svært at rekruttere?</h2><small id="surveyUpdated"></small></div>
