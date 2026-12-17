@@ -233,6 +233,7 @@
 .hero{background-color:#4A3428!important;background-image:linear-gradient(135deg,rgba(43,33,27,.18),rgba(43,33,27,.38)),url("https://raw.githubusercontent.com/AI-MichelKlos/arbejdsmarked/main/assets/arbejdsmarkedets-puls-brun.webp")!important;background-position:center 46%,center!important;background-size:cover,cover!important;background-repeat:no-repeat,no-repeat!important}
 @media(max-width:720px){.hero{background-position:58% center,center!important}}
 </style><!-- /dak-header-theme -->
+  <link rel="stylesheet" href="control-tower.css">
 </head>
 <body>
   <nav class="site-nav" aria-label="Hovednavigation">
@@ -259,6 +260,11 @@
       </div>
     </div>
   </header>
+
+  <section id="control-tower" aria-label="Arbejdsmarkedet lige nu">
+    <div class="ct-head"><div><h2>Arbejdsmarkedet lige nu</h2></div><p>Seneste tilgængelige tal på tværs af dashboards</p></div>
+    <div id="ctGrid" class="ct-grid"><div class="ct-loading">Henter de nyeste nøgletal...</div></div>
+  </section>
 
   <main id="overblik">
     <div class="section-heading"><h2>Vælg et overblik</h2></div>
@@ -326,10 +332,18 @@
         <ul class="topics" aria-label="Emner"><li>Jobopslag</li><li>Rekruttering</li><li>Stillinger</li><li>Efterspørgsel</li></ul>
         <a class="project-link" href="jobs.html" target="_blank" rel="noopener"><span>Åbn dashboard</span><span aria-hidden="true">→</span></a>
       </article>
-    </section>
+    
+      <article class="project-card">
+        <div class="card-topline"><span class="project-type">Arbejdsudbud</span><span class="live-dot" aria-hidden="true"></span><span class="live-label">Interaktiv</span></div>
+        <h3>Arbejdsstyrken i Danmark</h3>
+        <p>Se de registerbaserede RAS-tal for beskæftigelses- og erhvervsfrekvens efter alder, det aktuelle lønmodtagertal og et særligt tema om seniorer på arbejdsmarkedet.</p>
+        <ul class="topics" aria-label="Emner"><li>RAS</li><li>Beskæftigelsesfrekvens</li><li>Alder</li><li>Seniorer</li></ul>
+        <a class="project-link" href="https://ai-michelklos.github.io/arbejdsstyrke/" target="_blank" rel="noopener"><span>Åbn dashboard</span><span aria-hidden="true">→</span></a>
+      </article></section>
   </main>
 
   <footer><div class="footer-inner"><strong>Udarbejdet af Michel Klos</strong></div></footer>
   <script data-goatcounter="https://hovedsidearbejdsmarked.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+  <script src="control-tower.js"></script>
 </body>
 </html>
