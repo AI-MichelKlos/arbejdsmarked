@@ -139,3 +139,36 @@ label{font-size:.86rem;color:var(--brown);font-weight:bold}input,select{font-wei
 .mapPanel{min-width:0}
 .mapPanel h3{margin-bottom:10px}
 .profile h3:has(.figureNo){margin-top:18px}
+
+#surveyHistory,#surveyRegions{margin-bottom:16px}
+#surveyRegions h3{margin:0 0 12px}
+#surveyRegions label{display:block}
+#regionPeriod{margin:12px 0}
+#surveyMap{display:block;width:100%;max-height:545px;background:#faf7f3;border-radius:8px}
+#surveyMap>g{cursor:pointer;outline:none}
+#surveyMap .regionLand{fill:var(--regionColor);stroke:var(--regionColor);stroke-width:1.6;stroke-linejoin:round;filter:drop-shadow(0 1.8px 0 white) drop-shadow(0 -1.8px 0 white)}
+#surveyMap rect{fill:white;stroke:var(--stone);stroke-width:1.5}
+#surveyMap text{text-anchor:middle;fill:var(--brown);font:500 29px var(--sans)}
+#surveyMap .regionNumber{font-size:34px;font-weight:bold}
+#surveyMap>g[aria-pressed=true] rect{fill:var(--brown);stroke:white;stroke-width:3}
+#surveyMap>g[aria-pressed=true] text{fill:white}
+#surveyMap>g:hover rect,#surveyMap>g:focus-visible rect{stroke:#146298;stroke-width:6}
+#surveyScale{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0 0;font-variant-numeric:tabular-nums}
+#surveyScale i{height:10px;width:42%;border-radius:4px;background:linear-gradient(to right,#f5dfc5,#e7ba8a,#d39860,#b87641,#94552d,#63351f)}
+#surveyComparison{width:100%;border-spacing:0;table-layout:fixed;margin:24px 0 18px;font-size:.96rem;font-variant-numeric:tabular-nums}
+#surveyComparison :is(th,td){text-align:right;padding:13px 8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere;hyphens:auto}
+#surveyComparison th:first-child{text-align:left;width:48%}
+#surveyComparison thead th{color:var(--brown);font-size:.88rem;vertical-align:bottom}
+#surveyComparison tbody th{font-weight:400}
+#surveyComparison td{white-space:nowrap}
+#surveyComparison .chosen>*{background:var(--tint);font-weight:bold;color:var(--brown)}
+#surveyComparison .chosen th{box-shadow:inset 3px 0 var(--cognac)}
+.regionDefinition{font-size:.95rem;line-height:1.5;margin:12px 0}
+@media(max-width:600px){
+ #surveyComparison{font-size:.85rem;margin-top:12px}
+ #surveyComparison thead th{font-size:.8rem}
+ #surveyComparison :is(th,td){padding:10px 4px}
+ #surveyComparison th:first-child{width:43%;padding-left:7px}
+ #surveyRegions select{font-size:16px;text-overflow:ellipsis}
+}
+#regionJump{margin-top:12px}
